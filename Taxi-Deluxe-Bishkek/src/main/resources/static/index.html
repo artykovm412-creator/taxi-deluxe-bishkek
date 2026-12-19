@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Такси Deluxe — Бишкек | Клиент · Водитель · Админ</title>
+  <style>
+    :root {
+      --gold: #F5C400;
+      --gold-dark: #D9AD00;
+      --gold-soft: #FFF7D6;
+      --black: #111214;
+      --black-2: #1E2024;
+      --bg: #F3F4F6;
+      --card: #FFFFFF;
+      --border: #E5E7EB;
+      --text: #111214;
+      --muted: #6B7280;
+      --green: #10B981;
+      --green-dark: #059669;
+      --red: #EF4444;
+      --blue: #2563EB;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 12px 32px rgba(17, 18, 20, 0.12);
+      --shadow-sm: 0 4px 12px rgba(17, 18, 20, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .hidden { display: none !important; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; border: none; outline: none; transition: all 0.18s ease; }
+    button:active { transform: scale(0.98); }
+
+    /* Скроллбар */
+    .scroll-y { overflow-y: auto; }
+    .scroll-y::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-y::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.18); border-radius: 99px; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      background: var(--black);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255,255,255,0.12);
+      pointer-events: none;
+    }
+
+    /* ============ ЭКРАН ВХОДА И РЕГИСТРАЦИИ ============ */
+    #authScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(245, 196, 0, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(17, 18, 20, 0.12), transparent 45%),
+        var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .auth-header {
+      background: linear-gradient(135deg, #111214 0%, #23252A 100%);
+      color: #fff;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--gold);
+      color: var(--black);
+      font-weight: 900;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(245, 196, 0, 0.35);
+    }
+
+    .logo-badge.sm {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 16px;
+      box-shadow: none;
+    }
+
+    .auth-header h1 { font-size: 20px; font-weight: 900; letter-spacing: -0.3px; }
+    .auth-header h1 span { color: var(--gold); }
+    .auth-header p { font-size: 12px; color: #D1D5DB; margin-top: 2px; }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #F3F4F6;
+      padding: 4px;
+      margin: 20px 24px 0;
+      border-radius: 14px;
+    }
+
+    .auth-tab {
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .auth-tab.active {
+      background: #fff;
+      color: var(--black);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .auth-form {
+      padding: 20px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4B5563;
+      margin-bottom: 6px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: #F3F4F6;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--black);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--gold);
+      background: #fff;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--gold);
+      color: var(--black);
+      font-size: 14px;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(245, 196, 0, 0.35);
+    }
+    .btn-primary:hover { background: var(--gold-dark); }
+
+    .btn-dark {
+      background: var(--black);
+      color: var(--gold);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .btn-dark:hover { background: var(--black-2); }
+
+    .btn-danger {
+      background: #FEE2E2;
+      color: #B91C1C;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .btn-danger:hover { background: var(--red); color: #fff; }
+
+    .demo-box {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .demo-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .demo-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .demo-btn {
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: #F9FAFB;
+      color: var(--black);
+    }
+    .demo-btn:hover { background: var(--gold-soft); border-color: var(--gold); }
+
+    .driver-extra {
+      background: var(--gold-soft);
+      border: 1px solid #FDE68A;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .driver-extra-title {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #92400E;
+    }
+
+    /* ============ ВЕРХНЯЯ ПАНЕЛЬ ============ */
+    #appShell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .topbar {
+      height: 62px;
+      background: var(--black);
+      color: #fff;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 40;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-title { font-weight: 900; font-size: 16px; letter-spacing: -0.2px; }
+    .brand-title span { color: var(--gold); }
+    .user-meta { font-size: 12px; color: #D1D5DB; display: flex; align-items: center; gap: 8px; }
+    .role-badge {
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--gold);
+      color: var(--black);
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .logout-btn {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .logout-btn:hover { background: var(--red); }
+
+    /* ============ ОБЩАЯ ВСТРОЕННАЯ КАРТА БИШКЕКА ============ */
+    .map-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #EAE6DF;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .live-map { position:absolute; inset:0; z-index:1; }
+
+    .bishkek-svg {
+      position:absolute; inset:0; z-index:1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action:none;
+    }
+    .bishkek-svg:active { cursor:grabbing; }
+
+    .map-legend {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(8px);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #374151;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .surge-float {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
+      background: rgba(255,255,255,0.95);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--black);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+    .surge-float:hover { background: var(--gold); }
+
+    .sim-float-btn {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 20;
+      background: var(--black);
+      color: var(--gold);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid rgba(245, 196, 0, 0.45);
+    }
+    .sim-float-btn:hover { background: var(--gold); color: var(--black); }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.14);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), #10B981);
+      border-radius: 99px;
+      transition: width 0.15s linear;
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 99px; display: inline-block; }
+    .dot-green { background: var(--green); }
+    .dot-orange { background: #F97316; }
+
+    /* ============ 1. ПАНЕЛЬ КЛИЕНТА ============ */
+    #clientPanel {
+      position: relative;
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .client-sidebar {
+      width: 400px;
+      max-width: 100%;
+      background: #fff;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+      box-shadow: 8px 0 24px rgba(0,0,0,0.06);
+      flex-shrink: 0;
+    }
+
+    .panel-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .panel-head h2 { font-size: 15px; font-weight: 900; }
+
+    .mini-tabs {
+      display: flex;
+      background: #F3F4F6;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .mini-tab {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      background: transparent;
+      color: var(--muted);
+    }
+    .mini-tab.active { background: #fff; color: var(--black); box-shadow: var(--shadow-sm); }
+
+    .sidebar-body {
+      flex: 1;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .route-box {
+      background: #F3F4F6;
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .route-row {
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 2px solid transparent;
+    }
+    .route-row.picking { border-color: var(--gold); }
+
+    .route-row select {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--black);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .pin-a { width: 12px; height: 12px; border-radius: 99px; background: var(--gold); border: 2px solid var(--black); flex-shrink: 0; }
+    .pin-b { width: 12px; height: 12px; border-radius: 3px; background: var(--black); flex-shrink: 0; }
+
+    .pick-btn {
+      background: #F3F4F6;
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 12px;
+    }
+    .pick-btn:hover { background: var(--gold); }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .chip {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: #F3F4F6;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--black);
+    }
+    .chip:hover { background: var(--gold); }
+
+    .route-summary {
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: #065F46;
+    }
+
+    .tariff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tariff-card {
+      position: relative;
+      padding: 11px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      background: #F3F4F6;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .tariff-card.active {
+      border-color: var(--black);
+      background: var(--gold-soft);
+    }
+    .tariff-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .tariff-emoji { font-size: 20px; }
+    .tariff-price { font-size: 13px; font-weight: 900; color: var(--black); }
+    .tariff-name { font-size: 13px; font-weight: 800; color: var(--black); }
+    .tariff-desc { font-size: 10px; color: var(--muted); font-weight: 600; }
+    .hit-tag {
+      position: absolute;
+      top: -7px;
+      right: 8px;
+      background: var(--black);
+      color: var(--gold);
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .pay-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .pay-btn {
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: #F3F4F6;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--black);
+    }
+    .pay-btn.active {
+      background: var(--black);
+      color: #fff;
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .active-card {
+      background: var(--black);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--gold);
+      color: var(--black);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .history-item {
+      background: #F9FAFB;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* ============ 2. ПАНЕЛЬ ВОДИТЕЛЯ ============ */
+    #driverPanel {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      overflow: hidden;
+    }
+
+    .driver-side {
+      background: #F3F4F6;
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .driver-header-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .online-btn {
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .online-btn.on { background: var(--green); color: #fff; }
+    .online-btn.off { background: #E5E7EB; color: #374151; }
+
+    .order-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      border: 2px solid transparent;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .order-card.minivan { border-color: #FCD34D; }
+
+    /* ============ 3. ПАНЕЛЬ АДМИНИСТРАТОРА ============ */
+    #adminPanel {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: var(--bg);
+    }
+
+    .admin-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+    .kpi-label { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+    .kpi-val { font-size: 28px; font-weight: 900; margin-top: 6px; color: var(--black); }
+
+    .admin-card {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .admin-tab {
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #F3F4F6;
+      color: var(--muted);
+    }
+    .admin-tab.active { background: var(--gold); color: var(--black); }
+
+    .table-wrap { overflow-x: auto; padding: 14px 16px; }
+    table { width: 100%; border-collapse: collapse; min-width: 700px; font-size: 12px; }
+    th {
+      text-align: left;
+      padding: 10px 8px;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 11px 8px; border-bottom: 1px solid #F3F4F6; font-weight: 600; }
+    tr:hover td { background: #FAFAFA; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      background: #F3F4F6;
+      color: var(--black);
+    }
+    .badge-green { background: #D1FAE5; color: #065F46; }
+    .badge-red { background: #FEE2E2; color: #991B1B; }
+    .badge-gold { background: var(--gold-soft); color: #92400E; }
+    .badge-blue { background: #DBEAFE; color: #1E40AF; }
+    .badge-dark { background: var(--black); color: var(--gold); }
+
+    .tariffs-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    /* Адаптив */
+    @media (max-width: 900px) {
+      #clientPanel { flex-direction: column-reverse; }
+      .client-sidebar { width: 100%; max-height: 56vh; border-right: none; border-top: 1px solid var(--border); }
+      #driverPanel { grid-template-columns: 1fr; grid-template-rows: 1fr 42vh; }
+      .driver-side { border-right: none; border-bottom: 1px solid var(--border); }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .tariffs-form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast уведомление -->
+  <div id="toast" class="hidden">
+    <span id="toastIcon">ℹ️</span>
+    <span id="toastText">Сообщение</span>
+  </div>
+
+  <!-- =========================================================
+       ЭКРАН ВХОДА И РЕГИСТРАЦИИ (БЕЗ КНОПКИ "АДМИНИСТРАТОР")
+       ========================================================= -->
+  <div id="authScreen">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="logo-badge">D</div>
+        <div>
+          <h1>Такси <span>Deluxe</span></h1>
+          <p>Бишкек, Кыргызстан · Быстро и с комфортом</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="authTabLogin" class="auth-tab active" onclick="switchAuthTab('login')">Вход</button>
+        <button id="authTabRegister" class="auth-tab" onclick="switchAuthTab('register')">Регистрация</button>
+      </div>
+
+      <!-- Форма входа -->
+      <form id="loginForm" class="auth-form" onsubmit="handleLogin(event)">
+        <div class="field">
+          <label>Телефон или логин</label>
+          <input id="loginInput" type="text" required placeholder="+996 555 111 111" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label>Пароль</label>
+          <input id="loginPassword" type="password" required placeholder="Введите пароль" autocomplete="current-password" />
+        </div>
+
+        <button type="submit" class="btn-primary">Войти</button>
+
+        <!-- Быстрый демо-вход: ТОЛЬКО Клиент и Водитель (админ скрыт!) -->
+        <div class="demo-box">
+          <div class="demo-title">Быстрый демо-вход</div>
+          <div class="demo-btns">
+            <button type="button" class="demo-btn" onclick="quickDemoLogin('+996 555 111 111', '1234')">
+              <span>👤</span> Клиент
+            </button>
+            <button type="button" class="demo-btn" onclick="quickDemoLogin('+996 700 222 222', '1234')">
+              <span>🚐</span> Водитель
+            </button>
+          </div>
+          <div style="font-size:11px; color:#6B7280; background:#F9FAFB; padding:8px 10px; border-radius:10px; line-height:1.6;">
+            <div><b>Клиент:</b> +996 555 111 111 / 1234</div>
+            <div><b>Водитель (Минивэн):</b> +996 700 222 222 / 1234</div>
+          </div>
+        </div>
+      </form>
+
+      <!-- Форма регистрации: ТОЛЬКО Клиент и Водитель -->
+      <form id="registerForm" class="auth-form hidden scroll-y" style="max-height:66vh;" onsubmit="handleRegister(event)">
+        <div class="field">
+          <label>Имя и фамилия</label>
+          <input id="regName" type="text" required placeholder="Например: Азамат Алиев" />
+        </div>
+        <div class="field">
+          <label>Телефон (+996 ...)</label>
+          <input id="regPhone" type="text" required placeholder="+996 500 123 456" />
+        </div>
+        <button type="button" class="btn-primary" style="padding:10px;" onclick="confirmRegistrationPhone()">Подтвердить телефон SMS-кодом</button>
+        <div class="field">
+          <label>Пароль</label>
+          <input id="regPassword" type="password" required minlength="4" placeholder="Минимум 4 символа" />
+        </div>
+        <div class="field">
+          <label>Я регистрируюсь как</label>
+          <select id="regRole" onchange="toggleDriverFields()">
+            <option value="client">Клиент</option>
+            <option value="driver">Водитель</option>
+          </select>
+        </div>
+
+        <div id="driverExtraFields" class="driver-extra hidden">
+          <div class="driver-extra-title">Данные автомобиля</div>
+          <div class="field">
+            <label>Марка и модель</label>
+            <input id="regCarModel" type="text" placeholder="Toyota Wish" />
+          </div>
+          <div class="field">
+            <label>Гос. номер</label>
+            <input id="regCarPlate" type="text" placeholder="01 KG 777 ABC" style="text-transform:uppercase;" />
+          </div>
+          <div class="field">
+            <label>Тариф</label>
+            <select id="regCarTariff">
+              <option value="economy">Эконом</option>
+              <option value="comfort">Комфорт</option>
+              <option value="business">Бизнес</option>
+              <option value="minivan" selected>Минивэн</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Создать аккаунт</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ОСНОВНОЙ ИНТЕРФЕЙС
+       ========================================================= -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo-badge sm">D</div>
+        <div style="min-width:0;">
+          <div class="brand-title">Такси <span>Deluxe</span></div>
+          <div class="user-meta">
+            <span id="headerUserName" style="font-weight:700; color:#fff;">Пользователь</span>
+            <span id="headerRoleBadge" class="role-badge">Клиент</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="logout-btn" onclick="editProfile()">Профиль</button>
+        <button class="logout-btn" onclick="showWallet()">Баланс</button>
+        <button class="logout-btn" onclick="document.getElementById('profilePhotoInput').click()">Фото</button>
+        <input id="profilePhotoInput" type="file" accept="image/*,.pdf" hidden onchange="uploadProfilePhoto(this.files[0])" />
+        <button class="logout-btn" onclick="logout()">Выйти</button>
+      </div>
+    </header>
+
+    <!-- 1. ПАНЕЛЬ КЛИЕНТА -->
+    <main id="clientPanel" class="hidden">
+      <aside class="client-sidebar">
+        <div class="panel-head">
+          <h2>Заказ такси</h2>
+          <div class="mini-tabs">
+            <button id="cTabOrder" class="mini-tab active" onclick="switchClientTab('order')">Заказ</button>
+            <button id="cTabHistory" class="mini-tab" onclick="switchClientTab('history')">Поездки</button>
+          </div>
+        </div>
+
+        <div id="clientOrderContent" class="sidebar-body scroll-y">
+          <!-- Активный заказ клиента -->
+          <div id="clientActiveOrderCard" class="active-card hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span id="cActiveStatusBadge" class="status-pill">Поиск водителя</span>
+              <span id="cActiveOrderId" style="font-size:11px; color:#9CA3AF; font-weight:700;">#ORD</span>
+            </div>
+            <div style="font-size:12px; line-height:1.5;">
+              <div><b style="color:var(--gold);">●</b> <span id="cActiveFrom">—</span></div>
+              <div><b>■</b> <span id="cActiveTo">—</span></div>
+            </div>
+            <div id="cActiveDriverInfo" class="hidden" style="background:rgba(255,255,255,0.08); padding:10px; border-radius:10px; font-size:12px;">
+              <div id="cActiveDriverName" style="font-weight:800; color:var(--gold);">Водитель</div>
+              <div id="cActiveDriverCar" style="color:#E5E7EB; margin-top:2px;">Toyota Wish · 01 KG 542 ABK</div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.1); padding-top:8px;">
+              <span style="font-size:12px; color:#D1D5DB;"><span id="cActiveTariff">Минивэн</span> · <span id="cActivePayment">Наличные</span></span>
+              <span id="cActiveFare" style="font-size:15px; font-weight:900; color:var(--gold);">0 сом</span>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:11px; color:#D1D5DB;">
+                <span id="cActiveEtaText">Прогресс поездки</span>
+                <span id="cActiveProgressPct">0%</span>
+              </div>
+              <div class="progress-track"><div id="cActiveProgressBar" class="progress-fill"></div></div>
+            </div>
+            <button class="btn-danger" style="width:100%;" onclick="cancelClientActiveOrder()">Отменить заказ</button>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="pick-btn" onclick="openOrderChat()">💬 Чат</button>
+              <button type="button" class="pick-btn" onclick="logOrderCall()">📞 Позвонить</button>
+              <button type="button" class="pick-btn" onclick="rateActiveOrder()">⭐ Оценить</button>
+              <button type="button" class="pick-btn" onclick="reportActiveOrder()">⚑ Жалоба</button>
+            </div>
+          </div>
+
+          <!-- Форма заказа -->
+          <div id="clientBookingForm" style="display:flex; flex-direction:column; gap:14px;">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="section-label">
+                <span>Маршрут</span>
+                <span id="mapPickHint" style="color:#D97706; font-size:10px;">Кликните по карте: «Откуда»</span>
+              </div>
+
+              <div class="route-box">
+                <div id="fromBox" class="route-row picking">
+                  <span class="pin-a"></span>
+                  <select id="fromSelect" onchange="onSelectPlace('from', this.value)"></select>
+                  <button type="button" class="pick-btn" onclick="setPickMode('from')" title="Выбрать на карте">📍</button>
+                </div>
+                <div id="toBox" class="route-row">
+                  <span class="pin-b"></span>
+                  <select id="toSelect" onchange="onSelectPlace('to', this.value)"></select>
+                  <button type="button" class="pick-btn" onclick="setPickMode('to')" title="Выбрать на карте">🏁</button>
+                </div>
+              </div>
+
+              <div class="chips" id="quickChips"></div>
+
+              <div id="routeSummary" class="route-summary hidden">
+                <span>🛣️ <span id="routeDistText">0 км</span></span>
+                <span>⏱ ~<span id="routeTimeText">0</span> мин</span>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="section-label">
+                <span>Тариф</span>
+                <span id="cSurgeBadge" class="hidden badge badge-gold">⚡ Спрос x1.3</span>
+              </div>
+              <div id="clientTariffGrid" class="tariff-grid"></div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="section-label"><span>Способ оплаты</span></div>
+              <div class="pay-grid">
+                <button type="button" class="pay-btn active" data-pay="Наличные" onclick="selectPayment('Наличные')">💵 Наличные</button>
+                <button type="button" class="pay-btn" data-pay="MBANK" onclick="selectPayment('MBANK')">💳 MBANK</button>
+                <button type="button" class="pay-btn" data-pay="О!Деньги" onclick="selectPayment('О!Деньги')">📱 О!Деньги</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="clientHistoryContent" class="sidebar-body scroll-y hidden"></div>
+
+        <div id="clientOrderFooter" class="sidebar-footer">
+          <button type="button" class="btn-primary" onclick="createOrder()" style="display:flex; align-items:center; justify-content:center; gap:10px;">
+            <span>Заказать такси</span>
+            <span id="orderBtnPrice" style="background:var(--black); color:var(--gold); padding:3px 9px; border-radius:8px; font-size:12px;">0 сом</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Карта клиента -->
+      <div class="map-wrap">
+        <div id="clientLiveMap" class="live-map" aria-label="Карта Бишкека"></div>
+        <button class="sim-float-btn" onclick="runDemoCarSimulation()">
+          <span>🚐</span>
+          <span>Тест машины</span>
+        </button>
+        <button class="surge-float" onclick="toggleClientSurge()">
+          <span class="dot dot-green" id="clientSurgeDot"></span>
+          <span>Спрос: <b id="clientSurgeText">x1.0</b></span>
+        </button>
+        <svg id="clientMapSvg" class="bishkek-svg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice"></svg>
+        <div class="map-legend">
+          <span><b style="color:var(--gold);">●</b> Откуда (А)</span>
+          <span><b>■</b> Куда (Б)</span>
+          <span>🚐 Авто (01 KG)</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- 2. ПАНЕЛЬ ВОДИТЕЛЯ С КАРТОЙ -->
+    <main id="driverPanel" class="hidden">
+      <div class="driver-side scroll-y">
+        <div class="driver-header-card">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:48px; height:48px; border-radius:14px; background:var(--black); color:var(--gold); display:flex; align-items:center; justify-content:center; font-size:24px;">🚐</div>
+            <div style="min-width:0;">
+              <div id="driverPanelName" style="font-size:16px; font-weight:900;">Водитель</div>
+              <div id="driverPanelCar" style="font-size:12px; color:var(--muted); font-weight:600;">Toyota Wish · 01 KG 542 ABK</div>
+              <span id="driverPanelTariffBadge" class="badge badge-gold" style="margin-top:4px;">Минивэн</span>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid var(--border); padding-top:10px;">
+            <div>
+              <div style="font-size:10px; font-weight:800; color:var(--muted); text-transform:uppercase;">Заработок</div>
+              <div id="driverEarnings" style="font-size:18px; font-weight:900;">0 сом</div>
+            </div>
+            <button id="driverOnlineBtn" class="online-btn on" onclick="toggleDriverOnline()">
+              <span class="dot" style="background:#fff;"></span> На линии
+            </button>
+          </div>
+          <button type="button" class="pick-btn" style="width:100%;" onclick="requestPayout()">Запросить выплату</button>
+        </div>
+
+        <!-- Активный заказ водителя -->
+        <div id="driverActiveOrderSection" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="section-label"><span>Активный заказ</span></div>
+          <div id="driverActiveOrderCard" class="active-card"></div>
+        </div>
+
+        <!-- Доступные заказы -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="section-label">
+            <span>Новые заказы</span>
+            <span id="driverAvailableCount" class="badge badge-gold">0</span>
+          </div>
+          <div id="driverAvailableOrders" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+
+        <!-- Завершённые поездки -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="section-label"><span>Завершённые поездки</span></div>
+          <div id="driverCompletedHistory" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+
+      <!-- Встроенная карта Бишкека для водителя -->
+      <div class="map-wrap">
+        <div id="driverLiveMap" class="live-map" aria-label="Карта Бишкека"></div>
+        <div class="surge-float" style="pointer-events:none;">
+          <span>🚐</span>
+          <span id="driverMapStatus">Карта заказов Бишкека</span>
+        </div>
+        <svg id="driverMapSvg" class="bishkek-svg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice"></svg>
+        <div class="map-legend">
+          <span>🚐 Вы</span>
+          <span><b style="color:var(--gold);">●</b> Клиент (А)</span>
+          <span><b>■</b> Куда (Б)</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- 3. ПАНЕЛЬ АДМИНИСТРАТОРА -->
+    <main id="adminPanel" class="hidden scroll-y">
+      <div class="admin-container">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Всего заказов</div>
+            <div id="kpiTotalOrders" class="kpi-val">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Активные заказы</div>
+            <div id="kpiActiveOrders" class="kpi-val" style="color:#D97706;">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Выручка (сом)</div>
+            <div id="kpiRevenue" class="kpi-val" style="color:var(--green-dark);">0 сом</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Онлайн водители</div>
+            <div id="kpiOnlineDrivers" class="kpi-val">0</div>
+            <div id="kpiUsersSub" style="font-size:11px; color:var(--muted); margin-top:2px; font-weight:600;">Клиенты: 0 · Водители: 0</div>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <div class="admin-tabs">
+            <button id="aTabOrders" class="admin-tab active" onclick="switchAdminTab('orders')">Журнал заказов</button>
+            <button id="aTabUsers" class="admin-tab" onclick="switchAdminTab('users')">Пользователи</button>
+            <button id="aTabTariffs" class="admin-tab" onclick="switchAdminTab('tariffs')">Тарифы и спрос</button>
+          </div>
+
+          <div id="adminOrdersTab" class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Клиент</th>
+                  <th>Водитель</th>
+                  <th>Маршрут</th>
+                  <th>Тариф</th>
+                  <th>Цена</th>
+                  <th>Оплата</th>
+                  <th>Статус</th>
+                  <th style="text-align:right;">Действие</th>
+                </tr>
+              </thead>
+              <tbody id="adminOrdersBody"></tbody>
+            </table>
+          </div>
+
+          <div id="adminUsersTab" class="table-wrap hidden">
+            <table>
+              <thead>
+                <tr>
+                  <th>Имя</th>
+                  <th>Телефон / Логин</th>
+                  <th>Роль</th>
+                  <th>Автомобиль</th>
+                  <th>Статус</th>
+                  <th style="text-align:right;">Действие</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersBody"></tbody>
+            </table>
+          </div>
+
+          <div id="adminTariffsTab" class="hidden" style="padding:18px; display:flex; flex-direction:column; gap:16px;">
+            <div style="background:var(--gold-soft); border:1px solid #FCD34D; border-radius:14px; padding:14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+              <div>
+                <div style="font-weight:900; font-size:14px;">Коэффициент спроса</div>
+                <div style="font-size:12px; color:#92400E;">Мгновенно применяется к расчёту цен у всех клиентов</div>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <select id="adminSurgeSelect" style="padding:8px 12px; border-radius:10px; border:1px solid #F59E0B; font-weight:800; background:#fff;">
+                  <option value="1">x1.0 (Обычный)</option>
+                  <option value="1.2">x1.2 (Повышенный)</option>
+                  <option value="1.3">x1.3 (Час пик)</option>
+                  <option value="1.5">x1.5 (Высокий)</option>
+                </select>
+                <button class="btn-dark" onclick="saveAdminSurge()">Применить</button>
+              </div>
+            </div>
+
+            <div id="adminTariffsForm" class="tariffs-form-grid"></div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button class="btn-primary" style="width:auto; padding:12px 28px;" onclick="saveAdminTariffs()">Сохранить тарифы</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================
+    // ДАННЫЕ И КОНСТАНТЫ
+    // =========================================================
+    const KEYS = {
+      USERS: 'deluxe_kg_users_v1',
+      ORDERS: 'deluxe_kg_orders_v1',
+      TARIFFS: 'deluxe_kg_tariffs_v1',
+      SURGE: 'deluxe_kg_surge_v1',
+      SESSION: 'deluxe_kg_session_v1',
+    };
+
+    // Единый транспорт к Java API. LocalStorage используется только при сетевой
+    // недоступности сервера; HTTP-ошибки API показываем как ошибки, не маскируя их демо-данными.
+    const API_BASE = `${location.protocol === 'file:' ? 'http://localhost:8080' : ''}/api`;
+    const API = {
+      online: false,
+      token: sessionStorage.getItem('deluxe_api_token') || '',
+      async request(path, options = {}) {
+        const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+        if (options.auth !== false && this.token) headers.Authorization = `Bearer ${this.token}`;
+        let response;
+        try {
+          if (options.raw) headers['Content-Type'] = options.contentType || 'application/octet-stream';
+          response = await fetch(`${API_BASE}${path}`, { method: options.method || 'GET', headers,
+            body: options.body === undefined ? undefined : (options.raw ? options.body : JSON.stringify(options.body)), cache: 'no-store' });
+        } catch (err) { this.online = false; throw new ApiUnavailable(err.message); }
+        this.online = true;
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          if ([502, 503, 504].includes(response.status)) throw new ApiUnavailable(data.error || 'Сервер временно недоступен');
+          throw new Error(data.error || `Ошибка API (${response.status})`);
+        }
+        return data;
+      },
+      async getOrders() { return this.request(currentUser.role === 'admin' ? '/admin/orders' : currentUser.role === 'driver' ? '/driver/orders' : '/orders'); },
+      async getTariffs() { return this.request('/tariffs', { auth: false }); },
+      async getUsers() { return this.request('/admin/users'); },
+      async updateStatus(id, status, extra = {}) { return this.request(`/orders/${encodeURIComponent(id)}/status`, { method: 'POST', body: { status, ...extra } }); },
+      async driverOnline(online) { return this.request('/driver/online', { method: 'POST', body: { online } }); },
+      async adminDashboard() { return this.request('/admin/dashboard'); },
+      async setSurge(surge) { return this.request('/admin/surge', { method: 'POST', body: { surge } }); },
+      auth: { login: (login, password) => API.request('/auth/login', { method: 'POST', body: { login, password }, auth: false }),
+        register: body => API.request('/auth/register', { method: 'POST', body, auth: false }),
+        requestSms: phone => API.request('/auth/sms/request', { method: 'POST', body: { phone }, auth: false }),
+        verifySms: (phone, code) => API.request('/auth/sms/verify', { method: 'POST', body: { phone, code }, auth: false }) },
+      places: query => API.request(`/places?q=${encodeURIComponent(query || '')}`, { auth: false }),
+      messages: (id, body) => API.request(`/orders/${encodeURIComponent(id)}/messages`, { method: body === undefined ? 'GET' : 'POST', body }),
+      review: (id, rating, review) => API.request(`/orders/${encodeURIComponent(id)}/review`, { method: 'POST', body: { rating, review } }),
+      complaint: body => API.request('/complaints', { method: 'POST', body }),
+      upload: (file) => API.request(`/uploads?filename=${encodeURIComponent(file.name)}`, { method: 'POST', body: file, raw: true, contentType: file.type || 'application/octet-stream' }),
+      updateProfile: body => API.request('/profile', { method: 'PATCH', body }),
+      wallet: amount => amount === undefined ? API.request('/profile') : API.request('/wallet', { method: 'POST', body: { amount } }),
+      payment: body => API.request('/payments', { method: 'POST', body }),
+      payout: amount => API.request('/driver/payouts', { method: 'POST', body: { amount } }),
+      approveDriver: (id, approve) => API.request(`/admin/drivers/${encodeURIComponent(id)}/${approve ? 'approve' : 'reject'}`, { method: 'POST', body: {} }),
+      deleteOrder: id => API.request(`/admin/orders/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+      deleteUser: id => API.request(`/admin/users/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    };
+    class ApiUnavailable extends Error {}
+    let syncTimer = null, recoveryTimer = null, syncBusy = false, fallbackMode = false, adminStatsCache = null, driverStatsCache = null;
+    function apiUser(u) {
+      return { ...u, id: u.id, phone: u.phone || '', login: u.login || '', role: u.role || 'client',
+        carModel: u.car_model || u.carModel || [u.car_make || u.carMake, u.car_model || u.carModel].filter(Boolean).join(' ') || '',
+        carPlate: u.car_plate || u.carPlate || '', carTariff: u.car_class || u.carTariff || 'minivan',
+        online: u.online === true || u.online === 1 || u.online === '1', posX: u.posX || 615, posY: u.posY || 365,
+        moderationStatus: u.moderation_status || u.moderationStatus || 'approved', walletBalance: u.wallet_balance || u.walletBalance || 0 };
+    }
+    function apiOrder(o) {
+      const from = o.from || o.pickup || '', to = o.to || o.destination || '';
+      const fromCoords = o.fromCoords || { x: o.pickup_x || 0, y: o.pickup_y || 0, name: from };
+      const toCoords = o.toCoords || { x: o.destination_x || 0, y: o.destination_y || 0, name: to };
+      return { ...o, createdAt: o.createdAt || o.created_at || '', clientId: o.clientId || o.client_id,
+        clientName: o.clientName || o.client_name || '', clientPhone: o.clientPhone || o.client_phone || '',
+        driverId: o.driverId || o.driver_id || null, driverName: o.driverName || o.driver_name || null,
+        driverCar: o.driverCar || o.driver_car || '', from, to, fromCoords, toCoords,
+        distance: Number(o.distance ?? o.distance_km ?? 0), tariffId: o.tariffId || o.tariff_id,
+        tariffName: o.tariffName || o.tariff_name || '', payment: o.payment || o.payment_method || 'Наличные',
+        fare: Number(o.fare || 0), status: o.status || 'Поиск водителя' };
+    }
+    function apiTariff(t) {
+      const local = DEFAULT_TARIFFS.find(x => x.id === t.id) || {};
+      return { ...local, ...t, perKm: Number(t.perKm ?? t.per_km ?? local.perKm ?? 18),
+        perMinute: Number(t.perMinute ?? t.per_minute ?? local.perMinute ?? 2), base: Number(t.base ?? local.base ?? 80),
+        minimum: Number(t.minimum ?? local.minimum ?? t.base ?? 80), classMultiplier: Number(t.classMultiplier ?? t.class_multiplier ?? local.classMultiplier ?? 1),
+        emoji: t.emoji || local.emoji || '🚕', desc: t.desc || local.desc || '' };
+    }
+    function apiFallback(action, fallback) {
+      return action().catch(err => { if (!(err instanceof ApiUnavailable)) throw err; fallbackMode = true; return fallback(); });
+    }
+    function saveApiSession(token, user) {
+      API.token = token || ''; sessionStorage.setItem('deluxe_api_token', API.token);
+      sessionStorage.setItem('deluxe_api_user', JSON.stringify(user));
+    }
+    let smsVerifiedPhone = '';
+    async function confirmRegistrationPhone() {
+      const phone = document.getElementById('regPhone').value.trim();
+      if (!phone) { showToast('Сначала введите телефон', '⚠️'); return; }
+      try {
+        const result = await apiFallback(() => API.request('/auth/sms/request', { method: 'POST', body: { phone }, auth: false }), async () => {
+          const code = String(Math.floor(1000 + Math.random() * 9000)); console.info(`[DEMO SMS] ${phone}: ${code}`); return { demoCode: code };
+        });
+        const code = window.prompt(`Демо-код подтверждения отправлен на ${phone}. Введите код из консоли/API:`, result.demoCode || '');
+        if (!code) return;
+        await apiFallback(() => API.request('/auth/sms/verify', { method: 'POST', body: { phone, code }, auth: false }), async () => ({ ok: String(code) === String(result.demoCode) }));
+        smsVerifiedPhone = phone; showToast('Телефон подтверждён', '✅');
+      } catch (err) { smsVerifiedPhone = ''; showToast(err.message, '⚠️'); }
+    }
+    function cacheOrders(list) {
+      const incoming = list.map(apiOrder), ids = new Set(incoming.map(o => o.id));
+      const other = readLS(KEYS.ORDERS, []).filter(o => !ids.has(o.id));
+      writeLS(KEYS.ORDERS, [...incoming, ...other]);
+    }
+    async function syncFromServer() {
+      if (!currentUser || !API.token || syncBusy) return;
+      syncBusy = true;
+      try {
+        let remote = (await API.getOrders()).map(apiOrder);
+        if (currentUser.role === 'client') {
+          const key = `deluxe_imported_orders_${currentUser.id}`;
+          const firstImport = !sessionStorage.getItem(key), known = new Set(remote.map(o => o.id));
+          for (const old of readLS(KEYS.ORDERS, []).filter(o => (o.clientId === currentUser.id || normalizeId(o.clientPhone) === normalizeId(currentUser.phone)) && (o._offlinePending || (firstImport && !known.has(o.id))))) {
+            if (known.has(old.id)) await API.updateStatus(old.id, old.status, { driverId: old.driverId, driverName: old.driverName, driverCar: old.driverCar });
+            else await API.request('/orders', { method: 'POST', body: orderRequest(old) });
+          }
+          if (firstImport) sessionStorage.setItem(key, '1');
+          remote = (await API.getOrders()).map(apiOrder);
+        }
+        cacheOrders(remote);
+        if (currentUser.role === 'admin') {
+          const users = (await API.getUsers()).map(apiUser);
+          writeLS(KEYS.USERS, [...users, ...readLS(KEYS.USERS, []).filter(u => !users.some(v => v.id === u.id))]);
+          adminStatsCache = await API.adminDashboard();
+        } else if (currentUser.role === 'driver') {
+          driverStatsCache = await API.request('/driver/stats');
+        }
+        const ts = await API.getTariffs().catch(() => null);
+        if (ts) writeLS(KEYS.TARIFFS, ts.map(apiTariff));
+        const demand = await API.request('/surge', { auth: false }).catch(() => null);
+        if (demand) writeLS(KEYS.SURGE, Number(demand.surge) || 1);
+        if (currentUser.role === 'client') renderClientPanel();
+        else if (currentUser.role === 'driver') renderDriverPanel();
+        else renderAdminPanel();
+      } catch (err) {
+        if (err instanceof ApiUnavailable) { fallbackMode = true; if (syncTimer) clearInterval(syncTimer); syncTimer = null; }
+        else console.warn('Синхронизация API:', err.message);
+      } finally { syncBusy = false; }
+    }
+    function startPolling() {
+      stopPolling();
+      if (!currentUser) return;
+      if (!recoveryTimer) recoveryTimer = setInterval(async () => {
+        if (!currentUser || !fallbackMode) return;
+        try {
+          if (!API.token && currentUser.phone && currentUser.password) {
+            let auth;
+            try { auth = await API.auth.login(currentUser.login || currentUser.phone, currentUser.password); }
+            catch (err) {
+              if (err instanceof ApiUnavailable) throw err;
+              await API.auth.register({ name: currentUser.name, phone: currentUser.phone, password: currentUser.password,
+                role: currentUser.role === 'driver' ? 'driver' : 'client', carModel: currentUser.carModel || '',
+                carPlate: currentUser.carPlate || '', carClass: currentUser.carTariff || currentUser.car_class || '' });
+              auth = await API.auth.login(currentUser.login || currentUser.phone, currentUser.password);
+            }
+            const restored = apiUser(auth.user); restored.password = currentUser.password;
+            saveApiSession(auth.token, restored); currentUser = restored;
+            sessionStorage.setItem('deluxe_session_user', JSON.stringify(restored));
+          } else await API.request('/health', { auth: false });
+          fallbackMode = false; startPolling();
+        } catch { /* server still unavailable or local-only account */ }
+      }, 10000);
+      if (!API.token || fallbackMode) return;
+      syncFromServer();
+      syncTimer = setInterval(syncFromServer, 2000);
+    }
+    function stopPolling() { if (syncTimer) clearInterval(syncTimer); syncTimer = null; if (recoveryTimer) clearInterval(recoveryTimer); recoveryTimer = null; }
+    function orderRequest(o) {
+      return { id: o.id, clientName: o.clientName || currentUser.name, clientPhone: o.clientPhone || currentUser.phone,
+        pickup: o.from || o.pickup, destination: o.to || o.destination,
+        pickupX: o.fromCoords?.x || 0, pickupY: o.fromCoords?.y || 0,
+        destinationX: o.toCoords?.x || 0, destinationY: o.toCoords?.y || 0,
+        distanceKm: o.distance || o.distance_km || 0, etaMinutes: o.etaMinutes || 0,
+        tariffId: o.tariffId, tariffName: o.tariffName, paymentMethod: o.payment || o.payment_method,
+        fare: o.fare, status: o.status, comment: o.comment || '', scheduledAt: o.scheduledAt || '' };
+    }
+
+    // 10 популярных точек Бишкека на координатной сетке SVG (1000x700)
+    const POPULAR_PLACES = [
+      { id: 'manas',     name: 'Аэропорт Манас',   x: 190, y: 78  },
+      { id: 'dordoi',    name: 'Дордой',           x: 690, y: 145 },
+      { id: 'osh',       name: 'Ошский рынок',     x: 345, y: 315 },
+      { id: 'ala-too',   name: 'Площадь Ала-Тоо',  x: 495, y: 300 },
+      { id: 'tsum',      name: 'ЦУМ',              x: 565, y: 295 },
+      { id: 'vefa',      name: 'Vefa Center',      x: 545, y: 385 },
+      { id: 'dzhal',     name: 'Джал',             x: 290, y: 495 },
+      { id: 'tunguch',   name: 'мкр. Тунгуч',      x: 845, y: 405 },
+      { id: 'mkr12',     name: '12 мкр.',          x: 755, y: 545 },
+      { id: 'southgate', name: 'Южные ворота',     x: 530, y: 565 },
+    ];
+
+    const DEFAULT_TARIFFS = [
+      { id: 'economy',  name: 'Эконом',  base: 80,  perKm: 18, emoji: '🚕', desc: 'Быстрая подача' },
+      { id: 'comfort',  name: 'Комфорт', base: 110, perKm: 25, emoji: '🚘', desc: 'Просторный салон' },
+      { id: 'business', name: 'Бизнес',  base: 180, perKm: 38, emoji: '🖤', desc: 'Премиум класс' },
+      { id: 'minivan',  name: 'Минивэн', base: 150, perKm: 32, emoji: '🚐', desc: 'До 6 мест · Хит' },
+    ];
+
+    // Живая карта: Leaflet/OSM; при недоступности CDN или тайлов остаётся встроенная SVG-карта.
+    const liveMaps = new Map();
+    let leafletLoading = false;
+    function loadLeaflet() {
+      if (window.L || leafletLoading) return;
+      leafletLoading = true;
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+      const script = document.createElement('script'); script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      script.onload = () => { ['clientMapSvg','driverMapSvg'].forEach(id => initLiveMap(id)); };
+      script.onerror = () => { leafletLoading = false; enableSvgMapGestures(); };
+      document.head.appendChild(script);
+    }
+    function localToLatLng(p) {
+      if (p && Number.isFinite(Number(p.latitude)) && Number.isFinite(Number(p.longitude))) return [Number(p.latitude), Number(p.longitude)];
+      return [42.93 - (Number(p?.y || 350) / 700) * 0.13, 74.50 + (Number(p?.x || 500) / 1000) * 0.20];
+    }
+    const roadRouteCache = new Map();
+    const BISHKEK_ROAD_X=[90,220,350,425,555,690,790,930], BISHKEK_ROAD_Y=[120,225,305,365,445,565];
+    function nearestRoadNode(p){let best=null,dist=Infinity;for(const x of BISHKEK_ROAD_X)for(const y of BISHKEK_ROAD_Y){const d=(x-p.x)**2+(y-p.y)**2;if(d<dist){dist=d;best={x,y};}}return best;}
+    function bishkekRoadRoute(a,b){
+      const start=nearestRoadNode(a),goal=nearestRoadNode(b),nodes=[];
+      BISHKEK_ROAD_X.forEach((x,i)=>BISHKEK_ROAD_Y.forEach((y,j)=>nodes.push({x,y,id:`${i}:${j}`})));
+      const key=n=>`${BISHKEK_ROAD_X.indexOf(n.x)}:${BISHKEK_ROAD_Y.indexOf(n.y)}`,src=key(start),dst=key(goal),d=new Map([[src,0]]),prev=new Map(),q=new Set(nodes.map(n=>n.id));
+      while(q.size){let u=null,du=Infinity;for(const id of q)if((d.get(id)??Infinity)<du){u=id;du=d.get(id);}if(u===null||u===dst)break;q.delete(u);const [i,j]=u.split(':').map(Number);for(const [ni,nj] of [[i-1,j],[i+1,j],[i,j-1],[i,j+1]]){if(ni<0||ni>=BISHKEK_ROAD_X.length||nj<0||nj>=BISHKEK_ROAD_Y.length)continue;const v=`${ni}:${nj}`;if(!q.has(v))continue;const w=ni!==i?Math.abs(BISHKEK_ROAD_X[ni]-BISHKEK_ROAD_X[i]):Math.abs(BISHKEK_ROAD_Y[nj]-BISHKEK_ROAD_Y[j]);if(du+w<(d.get(v)??Infinity)){d.set(v,du+w);prev.set(v,u);}}}
+      const ids=[];for(let at=dst;at;at=prev.get(at)){ids.unshift(at);if(at===src)break;}const road=ids.map(id=>{const [i,j]=id.split(':').map(Number);return{x:BISHKEK_ROAD_X[i],y:BISHKEK_ROAD_Y[j]};});
+      return [a,...(road.length?road:[start]),b];
+    }
+    function routeKey(a,b){const x=localToLatLng(a),y=localToLatLng(b);return [x[0],x[1],y[0],y[1]].map(v=>Number(v).toFixed(5)).join(',');}
+    function ensureRoadRoute(a,b){
+      const key=routeKey(a,b);if(roadRouteCache.has(key))return roadRouteCache.get(key);
+      const fallback=bishkekRoadRoute(a,b);roadRouteCache.set(key,fallback);
+      const ll1=localToLatLng(a),ll2=localToLatLng(b),url=`https://router.project-osrm.org/route/v1/driving/${ll1[1]},${ll1[0]};${ll2[1]},${ll2[0]}?overview=full&geometries=geojson&steps=false`;
+      fetch(url,{mode:'cors'}).then(r=>{if(!r.ok)throw Error('OSRM unavailable');return r.json();}).then(data=>{const route=data.routes?.[0];if(!route?.geometry?.coordinates?.length)return;const points=route.geometry.coordinates.map(([lon,lat])=>({x:(lon-74.50)/.20*1000,y:(42.93-lat)/.13*700}));roadRouteCache.set(key,points);['clientMapSvg','driverMapSvg'].forEach(id=>{const s=liveMaps.get(id);if(s)s.lastOpts&&renderLiveMap(id,s.lastOpts);});if(currentUser?.role==='client')renderClientPanel();else if(currentUser?.role==='driver')renderDriverPanel();}).catch(()=>{});
+      return fallback;
+    }
+    function routeLength(route){let n=0;for(let i=1;i<route.length;i++)n+=Math.hypot(route[i].x-route[i-1].x,route[i].y-route[i-1].y);return n;}
+    function joinRoadRoutes(first,second){const a=first||[],b=second||[];if(!a.length)return b.slice();if(!b.length)return a.slice();const tail=a[a.length-1],head=b[0];return a.concat((Math.hypot(tail.x-head.x,tail.y-head.y)<1?b.slice(1):b));}
+    function activeRoadRoute(from,to,start){const pickup=carAnimState.pickupRoute||ensureRoadRoute(start||from,from),dropoff=carAnimState.dropoffRoute||ensureRoadRoute(from,to);return joinRoadRoutes(pickup,dropoff);}
+    function sampleRoadRoute(route,t){if(!route?.length)return{x:0,y:0,angle:0};const lengths=[];let total=0;for(let i=1;i<route.length;i++){const d=Math.hypot(route[i].x-route[i-1].x,route[i].y-route[i-1].y);lengths.push(d);total+=d;}let rem=Math.max(0,Math.min(1,t))*total;for(let i=0;i<lengths.length;i++){const d=lengths[i];if(rem<=d||i===lengths.length-1){const a=route[i],b=route[i+1],k=d?rem/d:0;return{x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,angle:Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI};}rem-=d;}return{...route[route.length-1],angle:0};}
+    function initLiveMap(svgId) {
+      if (!window.L || liveMaps.has(svgId)) return;
+      const svg = document.getElementById(svgId), host = document.getElementById(svgId === 'clientMapSvg' ? 'clientLiveMap' : 'driverLiveMap');
+      if (!svg || !host) return;
+      const map = L.map(host, { center:[42.875,74.60], zoom:13, zoomControl:true, scrollWheelZoom:true, touchZoom:true, dragging:true, attributionControl:true });
+      const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' });
+      const state = { map, tiles, features:L.layerGroup().addTo(map), car:null, errors:0, loaded:0, svg, host, click:null };
+      tiles.on('tileload', () => { state.loaded++; state.errors=0; svg.style.display='none'; host.style.display='block'; });
+      tiles.on('tileerror', () => { state.errors++; if (state.loaded===0 && state.errors>=8) { map.removeLayer(tiles); host.style.display='none'; svg.style.display='block'; } });
+      tiles.addTo(map); liveMaps.set(svgId,state); setTimeout(() => map.invalidateSize(), 100);
+      svg.style.display='none';
+    }
+    function renderLiveMap(svgId, opts) {
+      const state=liveMaps.get(svgId); if (!state) return false;
+      state.lastOpts=opts;
+      state.map.invalidateSize(false);
+      state.features.clearLayers();
+      const {map,features}=state;
+      const from=opts.from, to=opts.to;
+      if (from && to) {
+        const route=opts.routeCoordinates||ensureRoadRoute(from,to), latlngs=route.map(localToLatLng);
+        L.polyline(latlngs,{color:'#111214',weight:5,opacity:.72,dashArray:'8 7'}).addTo(features);
+        const a=localToLatLng(from), b=localToLatLng(to);
+        L.circleMarker(a,{radius:7,color:'#D9AD00',fillColor:'#F5C400',fillOpacity:1}).bindTooltip('А · '+(from.name||'Посадка')).addTo(features);
+        L.circleMarker(b,{radius:7,color:'#111214',fillColor:'#fff',fillOpacity:1}).bindTooltip('Б · '+(to.name||'Назначение')).addTo(features);
+      }
+      if (opts.carPos) {
+        const ll=localToLatLng(opts.carPos), icon=L.divIcon({className:'taxi-live-marker',html:`<span style="display:block;background:#111214;border:2px solid #F5C400;border-radius:50%;width:30px;height:30px;text-align:center;line-height:26px;font-size:16px">🚐</span>`,iconSize:[34,34],iconAnchor:[17,17]});
+        if (!state.car) state.car=L.marker(ll,{icon}).addTo(map); else state.car.setLatLng(ll);
+        state.car.bindTooltip(opts.carPlate||'Такси Deluxe');
+      } else if(state.car){map.removeLayer(state.car);state.car=null;}
+      if (state.click) map.off('click',state.click);
+      if (opts.interactive && opts.onMarkerClick) state.click=e=>opts.onMarkerClick({x:(e.latlng.lng-74.50)/.20*1000,y:(42.93-e.latlng.lat)/.13*700,name:'Точка на карте'});
+      else if(svgId==='driverMapSvg') state.click=e=>{const p={x:(e.latlng.lng-74.50)/.20*1000,y:(42.93-e.latlng.lat)/.13*700};const users=readLS(KEYS.USERS,[]),me=users.find(u=>u.id===currentUser?.id);if(me){me.posX=p.x;me.posY=p.y;currentUser=me;writeLS(KEYS.USERS,users);renderDriverPanel();}};
+      if(state.click)map.on('click',state.click);
+      return true;
+    }
+    function enableSvgMapGestures() {
+      ['clientMapSvg','driverMapSvg'].forEach(id=>{const svg=document.getElementById(id);if(!svg||svg.dataset.panBound)return;svg.dataset.panBound='1';let drag=null;
+        svg.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,box:svg.viewBox.baseVal.x?{x:svg.viewBox.baseVal.x,y:svg.viewBox.baseVal.y,w:svg.viewBox.baseVal.width,h:svg.viewBox.baseVal.height}:{x:0,y:0,w:1000,h:700},moved:false};svg.setPointerCapture(e.pointerId);});
+        svg.addEventListener('pointermove',e=>{if(!drag)return;const r=svg.getBoundingClientRect(),dx=(e.clientX-drag.x)*drag.box.w/r.width,dy=(e.clientY-drag.y)*drag.box.h/r.height;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;if(drag.moved)svg.setAttribute('viewBox',`${drag.box.x-dx} ${drag.box.y-dy} ${drag.box.w} ${drag.box.h}`);});
+        svg.addEventListener('pointerup',()=>{if(drag?.moved)svg.dataset.justPanned='1';drag=null;setTimeout(()=>delete svg.dataset.justPanned,0);});
+        svg.addEventListener('wheel',e=>{const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,f=e.deltaY<0?.85:1.18,nw=Math.max(350,Math.min(2400,vb.width*f)),nh=nw*700/1000,px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height,x=vb.x+(vb.width-nw)*px,y=vb.y+(vb.height-nh)*py;svg.setAttribute('viewBox',`${x} ${y} ${nw} ${nh}`);e.preventDefault();},{passive:false});
+      });
+    }
+
+    const DEFAULT_USERS = [
+      {
+        id: 'u_client_1',
+        name: 'Айбек Токтосунов',
+        phone: '+996 555 111 111',
+        password: '1234',
+        role: 'client',
+      },
+      {
+        id: 'u_driver_1',
+        name: 'Эрлан Касымов',
+        phone: '+996 700 222 222',
+        password: '1234',
+        role: 'driver',
+        carModel: 'Toyota Wish',
+        carPlate: '01 KG 542 ABK',
+        carTariff: 'minivan',
+        online: true,
+        posX: 615,
+        posY: 365,
+      },
+      {
+        id: 'u_admin_1',
+        name: 'Главный Администратор',
+        phone: '+996 777 000 000',
+        login: 'admin',
+        password: 'admin',
+        role: 'admin',
+      },
+    ];
+
+    // Состояние
+    let currentUser = null;
+    let fromPoint = POPULAR_PLACES.find(p => p.id === 'ala-too');
+    let toPoint = POPULAR_PLACES.find(p => p.id === 'vefa');
+    let pickMode = 'to';
+    let selectedTariffId = 'minivan';
+    let selectedPayment = 'Наличные';
+    let distanceKm = 0;
+    let etaMinutes = 0;
+    let toastTimer = null;
+
+    // Единое состояние анимации машины (requestAnimationFrame + dt)
+    const carAnimState = {
+      active: false,
+      orderId: null,
+      phase: 'idle', // 'searching' | 'to_pickup' | 'arrived' | 'to_dropoff' | 'completed'
+      progress: 0, // 0..1
+      angle: 0,
+      x: 520,
+      y: 340,
+      from: null,
+      to: null,
+      driverStart: null,
+      idleAnchor: null,
+      demoMode: false,
+      lastRafTs: 0,
+      arrivedHoldSec: 0,
+      searchHoldSec: 0,
+      startEaseSec: 0,
+    };
+
+    // Утилиты localStorage
+    function readLS(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function writeLS(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+    function seedData() {
+      if (!localStorage.getItem(KEYS.USERS)) writeLS(KEYS.USERS, DEFAULT_USERS);
+      if (!localStorage.getItem(KEYS.TARIFFS)) writeLS(KEYS.TARIFFS, DEFAULT_TARIFFS);
+      if (!localStorage.getItem(KEYS.SURGE)) writeLS(KEYS.SURGE, 1.0);
+      if (!localStorage.getItem(KEYS.ORDERS)) writeLS(KEYS.ORDERS, []);
+    }
+    function normalizeId(s) {
+      return (s || '').toLowerCase().replace(/\s+/g, '').trim();
+    }
+    function showToast(text, icon = 'ℹ️') {
+      const el = document.getElementById('toast');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastText').textContent = text;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    // Расчёт расстояния по координатам SVG (масштаб подобран под реальный Бишкек)
+    function calcDistanceKm(p1, p2) {
+      if (!p1 || !p2) return 0;
+      const pxDist = routeLength(bishkekRoadRoute(p1,p2));
+      return Math.max(0.8, Number((pxDist * 0.042).toFixed(1)));
+    }
+
+    // =========================================================
+    // ОТРИСОВКА ВСТРОЕННОЙ ВЕКТОРНОЙ КАРТЫ БИШКЕКА (SVG)
+    // =========================================================
+    function buildBaseBishkekMapSVG() {
+      return `
+        <!-- Фон города -->
+        <rect x="0" y="0" width="1000" height="700" fill="#ECE8E1" />
+
+        <!-- Парки и зелёные зоны -->
+        <polygon points="455,250 530,250 535,285 450,285" fill="#CFE6C3" opacity="0.9" /> <!-- Парк Панфилова / Дубовый -->
+        <polygon points="505,455 605,455 615,525 500,520" fill="#CFE6C3" opacity="0.85" /> <!-- Парк Ата-Тюрк -->
+        <polygon points="410,515 485,515 485,590 415,585" fill="#CFE6C3" opacity="0.8" /> <!-- Парк Победы -->
+        <polygon points="150,310 230,300 240,380 155,390" fill="#D7E9CD" opacity="0.7" />
+        <polygon points="695,380 780,380 785,455 700,450" fill="#D7E9CD" opacity="0.7" />
+
+        <!-- Сетка кварталов -->
+        <g stroke="#DDD7CD" stroke-width="2">
+          <line x1="0" y1="200" x2="1000" y2="200" />
+          <line x1="0" y1="360" x2="1000" y2="360" />
+          <line x1="0" y1="500" x2="1000" y2="500" />
+          <line x1="250" y1="0" x2="250" y2="700" />
+          <line x1="400" y1="0" x2="400" y2="700" />
+          <line x1="650" y1="0" x2="650" y2="700" />
+          <line x1="820" y1="0" x2="820" y2="700" />
+        </g>
+
+        <!-- Реки Ала-Арча и Аламедин -->
+        <path d="M 380,0 Q 375,180 390,340 T 365,700" fill="none" stroke="#93C5FD" stroke-width="10" opacity="0.75" />
+        <path d="M 655,0 Q 670,210 645,390 T 680,700" fill="none" stroke="#93C5FD" stroke-width="9" opacity="0.75" />
+
+        <!-- Главные проспекты и улицы (белая подложка) -->
+        <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+          <!-- Трасса в аэропорт Манас -->
+          <path d="M 190,78 Q 250,155 340,225" stroke-width="12" />
+          <!-- Жибек Жолу -->
+          <path d="M 40,225 L 960,225" stroke-width="14" />
+          <!-- Проспект Чуй -->
+          <path d="M 40,305 L 960,305" stroke-width="18" />
+          <!-- Улица Ахунбаева -->
+          <path d="M 60,445 L 940,445" stroke-width="14" />
+          <!-- Южная магистраль -->
+          <path d="M 80,565 L 920,565" stroke-width="13" />
+          <!-- Проспект Манаса -->
+          <path d="M 425,60 L 425,650" stroke-width="15" />
+          <!-- Улица Советская / Абдрахманова -->
+          <path d="M 555,60 L 555,650" stroke-width="15" />
+          <!-- Улица Алма-Атинская -->
+          <path d="M 790,110 L 790,620" stroke-width="11" />
+        </g>
+
+        <!-- Осевая линия главных дорог -->
+        <g fill="none" stroke="#F5C400" stroke-width="2" stroke-dasharray="10 10" opacity="0.65">
+          <path d="M 40,305 L 960,305" />
+          <path d="M 425,60 L 425,650" />
+          <path d="M 555,60 L 555,650" />
+        </g>
+
+        <!-- Подписи проспектов -->
+        <g font-size="12" font-weight="800" fill="#6B7280" letter-spacing="0.4">
+          <text x="150" y="216">пр. Жибек Жолу</text>
+          <text x="150" y="294">пр. Чуй</text>
+          <text x="150" y="436">ул. Ахунбаева</text>
+          <text x="160" y="556">Южная магистраль</text>
+          <text x="432" y="120" transform="rotate(90 432 120)">пр. Манаса</text>
+          <text x="562" y="120" transform="rotate(90 562 120)">ул. Абдрахманова (Советская)</text>
+          <text x="665" y="660" fill="#3B82F6">р. Аламедин</text>
+          <text x="310" y="660" fill="#3B82F6">р. Ала-Арча</text>
+        </g>
+      `;
+    }
+
+    function renderMapInto(svgId, opts) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      if (renderLiveMap(svgId, opts)) return;
+
+      const { from, to, carPos, interactive, onMarkerClick } = opts;
+      let html = buildBaseBishkekMapSVG();
+
+      // Маршрут (если есть обе точки)
+      if (from && to) {
+        const pts = (opts.routeCoordinates||ensureRoadRoute(from,to)).map(pt => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
+        html += `
+          <polyline points="${pts}"
+            fill="none" stroke="#111214" stroke-width="6" stroke-linecap="round" opacity="0.20" />
+          <polyline points="${pts}"
+            fill="none" stroke="#111214" stroke-width="4" stroke-dasharray="10 7" stroke-linecap="round" />
+        `;
+      }
+
+      // 10 популярных точек Бишкека
+      // Отдельный слой машины (всегда поверх маршрута и точек)
+      const layerId = svgId === 'driverMapSvg' ? 'driver-car-layer' : 'client-car-layer';
+      html += `<g id="${layerId}"></g>`;
+
+      svg.innerHTML = html;
+      renderCarMarkerIntoLayer(layerId, carPos, opts.carAngle || 0, opts.carPlate || '01 KG', opts.carLabel || '🚐');
+
+      if (interactive && onMarkerClick) {
+        svg.querySelectorAll('.place-pin').forEach(el => {
+          el.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const pid = el.getAttribute('data-id');
+            const found = POPULAR_PLACES.find(x => x.id === pid);
+            if (found) onMarkerClick(found);
+          });
+        });
+      }
+    }
+
+    function buildQuadCurvePoints(p0, p1, p2, segments) {
+      const arr = [];
+      for (let i = 0; i <= segments; i++) {
+        const t = i / segments;
+        const inv = 1 - t;
+        arr.push({
+          x: inv * inv * p0.x + 2 * inv * t * p1.x + t * t * p2.x,
+          y: inv * inv * p0.y + 2 * inv * t * p1.y + t * t * p2.y,
+        });
+      }
+      return arr;
+    }
+
+    function sampleQuadCurve(p0, p2, t) {
+      const clamped = Math.max(0, Math.min(1, t));
+      const cx = (p0.x + p2.x) / 2;
+      const cy = (p0.y + p2.y) / 2 - 22;
+      const inv = 1 - clamped;
+      const x = inv * inv * p0.x + 2 * inv * clamped * cx + clamped * clamped * p2.x;
+      const y = inv * inv * p0.y + 2 * inv * clamped * cy + clamped * clamped * p2.y;
+      const dx = 2 * inv * (cx - p0.x) + 2 * clamped * (p2.x - cx);
+      const dy = 2 * inv * (cy - p0.y) + 2 * clamped * (p2.y - cy);
+      const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+      return { x, y, angle };
+    }
+
+    function renderCarMarkerIntoLayer(layerId, carPos, angle, plate, icon) {
+      const layer = document.getElementById(layerId);
+      if (!layer || !carPos) return;
+      layer.innerHTML = `
+        <g transform="translate(${carPos.x.toFixed(1)}, ${carPos.y.toFixed(1)})">
+          <circle cx="0" cy="0" r="22" fill="#F5C400" opacity="0.26" />
+          <g transform="rotate(${Number(angle || 0).toFixed(1)})">
+            <circle cx="0" cy="0" r="15" fill="#111214" stroke="#F5C400" stroke-width="2.5" />
+            <polygon points="19,0 11,-6 11,6" fill="#F5C400" />
+            <text x="0" y="5" text-anchor="middle" font-size="14">${icon}</text>
+          </g>
+          <rect x="-34" y="-33" width="68" height="16" rx="5" fill="#111214" stroke="#F5C400" stroke-width="1" />
+          <text x="0" y="-22" text-anchor="middle" font-size="8.5" font-weight="900" fill="#F5C400">${plate}</text>
+        </g>
+      `;
+    }
+
+    function syncCarAnimationWithOrder(order, driverUser) {
+      if (carAnimState.demoMode && carAnimState.active) return;
+
+      if (!order || ['Завершён', 'Отменён'].includes(order.status)) {
+        if (!carAnimState.demoMode) {
+          carAnimState.active = false;
+          carAnimState.orderId = null;
+          carAnimState.phase = 'idle';
+          carAnimState.progress = 0;
+        }
+        return;
+      }
+
+      const from = order.fromCoords || fromPoint;
+      const to = order.toCoords || toPoint;
+      const isNewOrder = carAnimState.orderId !== order.id;
+      const wasSearching = carAnimState.phase === 'searching';
+
+      carAnimState.active = true;
+      carAnimState.orderId = order.id;
+      carAnimState.from = from;
+      carAnimState.to = to;
+      if (isNewOrder || !carAnimState.driverStart) {
+        carAnimState.driverStart = {
+          x: from.x - 16,
+          y: from.y - 10,
+        };
+        carAnimState.idleAnchor = { ...carAnimState.driverStart };
+        carAnimState.x = carAnimState.driverStart.x;
+        carAnimState.y = carAnimState.driverStart.y;
+      }
+      carAnimState.pickupRoute = ensureRoadRoute(carAnimState.driverStart, from);
+      carAnimState.dropoffRoute = ensureRoadRoute(from, to);
+
+      if (isNewOrder) {
+        carAnimState.phase = 'idle';
+        carAnimState.progress = 0;
+        carAnimState.arrivedHoldSec = 0;
+        carAnimState.searchHoldSec = 0;
+        carAnimState.startEaseSec = 0;
+      }
+
+      if (order.status === 'Поиск водителя') {
+        if (!order.driverId) carAnimState.phase = 'searching';
+        else if (wasSearching || isNewOrder) {
+          carAnimState.driverStart = { x: carAnimState.x, y: carAnimState.y };
+          carAnimState.pickupRoute = ensureRoadRoute(carAnimState.driverStart, from);
+          carAnimState.phase = 'to_pickup';
+          carAnimState.progress = 0;
+          carAnimState.startEaseSec = 0;
+        }
+      } else if (order.status === 'Водитель едет') {
+        if (!['to_pickup', 'arrived', 'to_dropoff', 'completed'].includes(carAnimState.phase)) {
+          if (wasSearching) {
+            carAnimState.driverStart = { x: carAnimState.x, y: carAnimState.y };
+            carAnimState.pickupRoute = ensureRoadRoute(carAnimState.driverStart, from);
+          }
+          carAnimState.phase = 'to_pickup';
+          carAnimState.progress = 0;
+          carAnimState.startEaseSec = 0;
+        }
+      } else if (order.status === 'На месте') {
+        carAnimState.phase = 'arrived';
+        carAnimState.x = from.x;
+        carAnimState.y = from.y;
+        carAnimState.progress = 0;
+      } else if (order.status === 'В пути') {
+        if (carAnimState.phase !== 'to_dropoff' && carAnimState.phase !== 'completed') {
+          carAnimState.phase = 'to_dropoff';
+          carAnimState.progress = 0;
+        }
+      }
+    }
+
+    function runDemoCarSimulation() {
+      const from = fromPoint || POPULAR_PLACES[3];
+      const to = toPoint || POPULAR_PLACES[5];
+      carAnimState.active = true;
+      carAnimState.demoMode = true;
+      carAnimState.orderId = 'DEMO-CAR';
+      carAnimState.from = { x: from.x, y: from.y };
+      carAnimState.to = { x: to.x, y: to.y };
+      carAnimState.driverStart = { x: Math.max(60, from.x - 150), y: Math.max(60, from.y - 100) };
+      carAnimState.pickupRoute = ensureRoadRoute(carAnimState.driverStart, carAnimState.from);
+      carAnimState.dropoffRoute = ensureRoadRoute(carAnimState.from, carAnimState.to);
+      carAnimState.phase = 'to_pickup';
+      carAnimState.progress = 0;
+      carAnimState.startEaseSec = 0;
+      carAnimState.arrivedHoldSec = 0;
+      carAnimState.x = carAnimState.driverStart.x;
+      carAnimState.y = carAnimState.driverStart.y;
+      showToast('Запущен тест движения минивэна по Бишкеку', '🚐');
+    }
+
+    function updateOrderStatusInStorage(orderId, nextStatus) {
+      if (!orderId || orderId === 'DEMO-CAR') return;
+      const orders = readLS(KEYS.ORDERS, []);
+      const o = orders.find(x => x.id === orderId);
+      if (!o || o.status === nextStatus) return;
+      o.status = nextStatus;
+      o._offlinePending = true;
+      if (nextStatus === 'Водитель едет' && !o.driverName) {
+        o.driverName = 'Эрлан Касымов';
+        o.driverCar = 'Toyota Wish · 01 KG 542 ABK';
+      }
+      writeLS(KEYS.ORDERS, orders);
+    }
+
+    function updateClientProgressUI() {
+      const bar = document.getElementById('cActiveProgressBar');
+      const pct = document.getElementById('cActiveProgressPct');
+      const eta = document.getElementById('cActiveEtaText');
+      const badge = document.getElementById('cActiveStatusBadge');
+      if (!bar || !pct || !eta) return;
+
+      let percent = 0;
+      let label = 'Поиск водителя';
+      if (carAnimState.phase === 'searching') {
+        percent = 10;
+        label = 'Поиск водителя';
+      } else if (carAnimState.phase === 'to_pickup') {
+        percent = Math.round(15 + carAnimState.progress * 25);
+        label = 'Водитель едет к вам';
+      } else if (carAnimState.phase === 'arrived') {
+        percent = 42;
+        label = 'Машина на месте';
+      } else if (carAnimState.phase === 'to_dropoff') {
+        percent = Math.round(45 + carAnimState.progress * 55);
+        label = 'В пути к назначению';
+      } else if (carAnimState.phase === 'completed') {
+        percent = 100;
+        label = 'Поездка завершена';
+      }
+
+      bar.style.width = `${percent}%`;
+      pct.textContent = `${percent}%`;
+      eta.textContent = carAnimState.demoMode ? `Демо-симуляция · ${label}` : label;
+      if (badge && carAnimState.active) badge.textContent = label;
+    }
+
+    function startCarRafLoop(timestamp) {
+      if (!carAnimState.lastRafTs) carAnimState.lastRafTs = timestamp;
+      const dt = Math.min(0.1, (timestamp - carAnimState.lastRafTs) / 1000);
+      carAnimState.lastRafTs = timestamp;
+
+      if (carAnimState.active && carAnimState.from && carAnimState.to) {
+        if (carAnimState.phase === 'searching') {
+          carAnimState.searchHoldSec += dt;
+          const anchor = carAnimState.idleAnchor || carAnimState.driverStart;
+          const pulse = Math.sin(carAnimState.searchHoldSec * 2.4);
+          carAnimState.x = anchor.x + pulse * 2.5;
+          carAnimState.y = anchor.y + Math.sin(carAnimState.searchHoldSec * 1.7) * 1.5;
+          carAnimState.angle = pulse * 4;
+          if (carAnimState.demoMode && carAnimState.searchHoldSec >= 1.5) {
+            carAnimState.phase = 'to_pickup';
+            carAnimState.progress = 0;
+          }
+        } else if (carAnimState.phase === 'to_pickup') {
+          carAnimState.startEaseSec = Math.min(0.35, carAnimState.startEaseSec + dt);
+          const startSpeed = Math.min(1, carAnimState.startEaseSec / 0.35);
+          carAnimState.progress = Math.min(1, carAnimState.progress + dt * 0.14 * startSpeed);
+          carAnimState.pickupRoute = ensureRoadRoute(carAnimState.driverStart, carAnimState.from);
+          const sample = sampleRoadRoute(carAnimState.pickupRoute, carAnimState.progress);
+          carAnimState.x = sample.x;
+          carAnimState.y = sample.y;
+          carAnimState.angle = sample.angle;
+          if (carAnimState.progress >= 1) {
+            carAnimState.phase = 'arrived';
+            carAnimState.arrivedHoldSec = 0;
+            if (!carAnimState.demoMode && (!API.token || fallbackMode)) updateOrderStatusInStorage(carAnimState.orderId, 'На месте');
+          }
+        } else if (carAnimState.phase === 'arrived') {
+          carAnimState.arrivedHoldSec += dt;
+          carAnimState.x = carAnimState.from.x;
+          carAnimState.y = carAnimState.from.y;
+          if (carAnimState.arrivedHoldSec >= 2.0 && (!API.token || fallbackMode)) {
+            carAnimState.phase = 'to_dropoff';
+            carAnimState.progress = 0;
+            if (!carAnimState.demoMode) updateOrderStatusInStorage(carAnimState.orderId, 'В пути');
+          }
+        } else if (carAnimState.phase === 'to_dropoff') {
+          carAnimState.progress = Math.min(1, carAnimState.progress + dt * 0.10);
+          carAnimState.dropoffRoute = ensureRoadRoute(carAnimState.from, carAnimState.to);
+          const sample = sampleRoadRoute(carAnimState.dropoffRoute, carAnimState.progress);
+          carAnimState.x = sample.x;
+          carAnimState.y = sample.y;
+          carAnimState.angle = sample.angle;
+          if (carAnimState.progress >= 1) {
+            carAnimState.phase = 'completed';
+            if (carAnimState.demoMode) {
+              carAnimState.demoMode = false;
+              carAnimState.active = false;
+              showToast('Тест поездки завершён!', '🎉');
+            } else {
+              if (!API.token || fallbackMode) updateOrderStatusInStorage(carAnimState.orderId, 'Завершён');
+              carAnimState.active = false;
+              if (currentUser && currentUser.role === 'client') renderClientPanel();
+            }
+          }
+        }
+
+        const carPos = { x: carAnimState.x, y: carAnimState.y };
+        if (currentUser && currentUser.role === 'client') {
+          renderCarMarkerIntoLayer('client-car-layer', carPos, carAnimState.angle, '01 KG', '🚐');
+          const mapState=liveMaps.get('clientMapSvg');if(mapState?.car)mapState.car.setLatLng(localToLatLng(carPos));
+          updateClientProgressUI();
+        } else if (currentUser && currentUser.role === 'driver') {
+          renderCarMarkerIntoLayer('driver-car-layer', carPos, carAnimState.angle, currentUser.carPlate || '01 KG', '🚐');
+          const mapState=liveMaps.get('driverMapSvg');if(mapState?.car)mapState.car.setLatLng(localToLatLng(carPos));
+        }
+      }
+
+      requestAnimationFrame(startCarRafLoop);
+    }
+
+    function getSvgClickPoint(svgEl, evt) {
+      const rect = svgEl.getBoundingClientRect();
+      const x = ((evt.clientX - rect.left) / rect.width) * 1000;
+      const y = ((evt.clientY - rect.top) / rect.height) * 700;
+      return {
+        id: 'custom_' + Math.round(x) + '_' + Math.round(y),
+        name: `Точка (${Math.round(x)}, ${Math.round(y)})`,
+        x: Math.max(30, Math.min(970, Math.round(x))),
+        y: Math.max(30, Math.min(670, Math.round(y))),
+      };
+    }
+
+    // =========================================================
+    // АВТОРИЗАЦИЯ И РЕГИСТРАЦИЯ
+    // =========================================================
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('authTabLogin').classList.toggle('active', isLogin);
+      document.getElementById('authTabRegister').classList.toggle('active', !isLogin);
+    }
+
+    function toggleDriverFields() {
+      const role = document.getElementById('regRole').value;
+      document.getElementById('driverExtraFields').classList.toggle('hidden', role !== 'driver');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const loginRaw = document.getElementById('loginInput').value;
+      const pass = document.getElementById('loginPassword').value;
+      loginWithCredentials(loginRaw, pass);
+    }
+
+    function quickDemoLogin(phone, pass) {
+      loginWithCredentials(phone, pass);
+    }
+
+    function findMyActiveOrder(orderId) {
+      const orders = readLS(KEYS.ORDERS, []);
+      if (orderId) return orders.find(o => o.id === orderId);
+      return orders.find(o => (currentUser.role === 'client' ? o.clientId === currentUser.id : o.driverId === currentUser.id) && !['Завершён', 'Отменён'].includes(o.status))
+        || orders.find(o => o.clientId === currentUser.id && o.status === 'Завершён');
+    }
+    async function openOrderChat(orderId) {
+      const order = findMyActiveOrder(orderId); if (!order) return;
+      try {
+        const messages = await apiFallback(() => API.messages(order.id), async () => readLS(`deluxe_chat_${order.id}`, []));
+        const transcript = messages.map(m => `${m.sender_id === currentUser.id || m.senderId === currentUser.id ? 'Вы' : 'Собеседник'}: ${m.body}`).join('\n');
+        const body = window.prompt(`Чат заказа ${order.id}${transcript ? `\n\n${transcript}` : '\n\nСообщений пока нет' }\n\nНовое сообщение:`);
+        if (!body || !body.trim()) return;
+        await apiFallback(() => API.messages(order.id, { body: body.trim() }), async () => {
+          const local = readLS(`deluxe_chat_${order.id}`, []); local.push({ sender_id: currentUser.id, body: body.trim() }); writeLS(`deluxe_chat_${order.id}`, local); return { ok: true };
+        });
+        showToast('Сообщение отправлено', '💬');
+      } catch (err) { showToast(err.message, '⚠️'); }
+    }
+    async function logOrderCall(orderId) {
+      const order = findMyActiveOrder(orderId); if (!order) return;
+      const phone = currentUser.role === 'driver' ? order.clientPhone : currentUser.role === 'client' ? (order.driverPhone || '+996 700 222 222') : '';
+      if (!phone) { showToast('Телефон собеседника не указан', '⚠️'); return; }
+      try { await apiFallback(() => API.request(`/orders/${encodeURIComponent(order.id)}/call`, { method: 'POST', body: { phone, status: 'initiated' } }), async () => ({ ok: true })); }
+      catch (err) { showToast(err.message, '⚠️'); return; }
+      window.location.href = `tel:${phone.replace(/[^+\d]/g, '')}`;
+    }
+    async function rateActiveOrder() {
+      const order = findMyActiveOrder(); if (!order) return;
+      const rating = Number(window.prompt('Оцените поездку от 1 до 5 звёзд:', '5'));
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) return;
+      const review = window.prompt('Отзыв (необязательно):', '') || '';
+      try {
+        const saved = await apiFallback(() => API.review(order.id, rating, review), async () => ({ ...order, rating, review }));
+        order.rating = rating; order.review = review; writeLS(KEYS.ORDERS, readLS(KEYS.ORDERS, []));
+        showToast('Спасибо за оценку!', '⭐');
+      } catch (err) { showToast(err.message, '⚠️'); }
+    }
+    async function reportActiveOrder() {
+      const order = findMyActiveOrder(); if (!order) return;
+      const details = window.prompt('Опишите жалобу по поездке:'); if (!details) return;
+      try { await apiFallback(() => API.complaint({ orderId: order.id, category: 'Поездка', details }), async () => ({ ok: true })); showToast('Жалоба отправлена', '⚑'); }
+      catch (err) { showToast(err.message, '⚠️'); }
+    }
+    async function editProfile() {
+      if (!currentUser) return;
+      const name = window.prompt('Имя в профиле:', currentUser.name); if (!name || !name.trim()) return;
+      try {
+        const saved = await apiFallback(() => API.updateProfile({ name: name.trim() }), async () => ({ name: name.trim() }));
+        currentUser.name = name.trim(); sessionStorage.setItem('deluxe_session_user', JSON.stringify(currentUser));
+        const users = readLS(KEYS.USERS, []); const me = users.find(u => u.id === currentUser.id); if (me) me.name = currentUser.name; writeLS(KEYS.USERS, users);
+        document.getElementById('headerUserName').textContent = currentUser.name;
+        if (currentUser.role === 'driver') document.getElementById('driverPanelName').textContent = currentUser.name;
+        showToast('Профиль обновлён', '✅');
+      } catch (err) { showToast(err.message, '⚠️'); }
+    }
+    async function uploadProfilePhoto(file) {
+      if (!file || !currentUser) return;
+      try {
+        let result;
+        if (API.token && !fallbackMode) result = await API.upload(file);
+        else result = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve({ url: reader.result }); reader.onerror = reject; reader.readAsDataURL(file); });
+        const photoBase = location.protocol === 'file:' ? 'http://localhost:8080' : location.origin;
+        const photoUrl = result.url.startsWith('http') || result.url.startsWith('data:') ? result.url : `${photoBase}${result.url}`;
+        if (API.token && !fallbackMode) await API.updateProfile({ photoUrl: result.url });
+        currentUser.photoUrl = photoUrl; sessionStorage.setItem('deluxe_session_user', JSON.stringify(currentUser));
+        showToast('Фото профиля сохранено', '📷');
+      } catch (err) { showToast(err.message, '⚠️'); }
+    }
+    async function requestPayout() {
+      const amount = Number(window.prompt('Сумма выплаты в сомах:', '1000'));
+      if (!Number.isFinite(amount) || amount <= 0) return;
+      try { await apiFallback(() => API.payout(amount), async () => ({ status: 'pending' })); showToast('Заявка на выплату создана', '💸'); }
+      catch (err) { showToast(err.message, '⚠️'); }
+    }
+    async function showWallet() {
+      try {
+        const profile = await apiFallback(() => API.wallet(), async () => currentUser);
+        const balance = Number(profile.wallet_balance ?? profile.walletBalance ?? currentUser.walletBalance ?? 0);
+        currentUser.walletBalance = balance;
+        const add = window.prompt(`Баланс: ${balance} сом. Для демо пополнения введите сумму, или оставьте поле пустым:`, '');
+        if (!add) { showToast(`Баланс: ${balance} сом`, '💳'); return; }
+        const amount = Number(add); if (!Number.isFinite(amount) || amount <= 0) return;
+        const updated = await apiFallback(() => API.wallet(amount), async () => ({ walletBalance: balance + amount }));
+        currentUser.walletBalance = Number(updated.wallet_balance ?? updated.walletBalance ?? balance + amount);
+        sessionStorage.setItem('deluxe_session_user', JSON.stringify(currentUser));
+        showToast(`Новый баланс: ${currentUser.walletBalance} сом`, '💳');
+      } catch (err) { showToast(err.message, '⚠️'); }
+    }
+    async function moderateDriver(driverId, approve) {
+      try {
+        await apiFallback(() => API.approveDriver(driverId, approve), async () => ({ status: approve ? 'approved' : 'rejected' }));
+        const users = readLS(KEYS.USERS, []); const driver = users.find(u => u.id === driverId);
+        if (driver) { driver.moderationStatus = approve ? 'approved' : 'rejected'; driver.moderation_status = driver.moderationStatus; }
+        writeLS(KEYS.USERS, users); renderAdminPanel(); syncFromServer(); showToast(approve ? 'Водитель одобрен' : 'Анкета водителя отклонена', '✅');
+      } catch (err) { showToast(err.message, '⚠️'); }
+    }
+
+    async function loginWithCredentials(loginRaw, password) {
+      const norm = normalizeId(loginRaw);
+      let user;
+      const cachedUser = readLS(KEYS.USERS, []).find(u => (normalizeId(u.phone) === norm || (u.login && normalizeId(u.login) === norm)) && u.password === password);
+      try {
+        let result;
+        try { result = await API.auth.login(loginRaw.trim(), password); }
+        catch (err) {
+          if (err instanceof ApiUnavailable || !cachedUser) throw err;
+          await API.auth.register({ name: cachedUser.name, phone: cachedUser.phone, password, role: cachedUser.role === 'driver' ? 'driver' : 'client',
+            carModel: cachedUser.carModel || '', carPlate: cachedUser.carPlate || '', carClass: cachedUser.carTariff || cachedUser.car_class || '' });
+          result = await API.auth.login(loginRaw.trim(), password);
+        }
+        user = apiUser(result.user); user.password = password;
+        if (cachedUser) { user.photoUrl = user.photoUrl || cachedUser.photoUrl; user.posX = cachedUser.posX || user.posX; user.posY = cachedUser.posY || user.posY; }
+        saveApiSession(result.token, user); fallbackMode = false;
+        const users = readLS(KEYS.USERS, []).filter(u => u.id !== user.id); users.unshift(user); writeLS(KEYS.USERS, users);
+      } catch (err) {
+        if (!(err instanceof ApiUnavailable)) { showToast(err.message || 'Неверный логин/телефон или пароль', '⚠️'); return; }
+        fallbackMode = true; API.token = ''; sessionStorage.removeItem('deluxe_api_token');
+        user = cachedUser;
+        if (!user) { showToast('Неверный логин/телефон или пароль', '⚠️'); return; }
+      }
+
+      // Скрытый вход администратора по логину "admin" или "+996 777 000 000"
+      currentUser = user;
+      sessionStorage.setItem('deluxe_session_user', JSON.stringify(user));
+      enterApp();
+      showToast(`Добро пожаловать, ${user.name}!`, '👋');
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const role = document.getElementById('regRole').value; // только client или driver
+      if (smsVerifiedPhone !== phone) { showToast('Подтвердите телефон SMS-кодом', '⚠️'); return; }
+
+      const users = readLS(KEYS.USERS, []);
+      if (users.some(u => normalizeId(u.phone) === normalizeId(phone))) {
+        showToast('Этот телефон уже зарегистрирован', '⚠️');
+        return;
+      }
+
+      const newUser = {
+        id: 'u_' + Date.now(),
+        name,
+        phone,
+        password,
+        role: role === 'driver' ? 'driver' : 'client',
+      };
+
+      if (newUser.role === 'driver') {
+        newUser.carModel = document.getElementById('regCarModel').value.trim() || 'Toyota Wish';
+        newUser.carPlate = document.getElementById('regCarPlate').value.trim().toUpperCase() || '01 KG 123 ABC';
+        newUser.carTariff = document.getElementById('regCarTariff').value;
+        newUser.online = false;
+        newUser.posX = 520;
+        newUser.posY = 340;
+      }
+
+      try {
+        const payload = { name, phone, password, role: newUser.role, carModel: newUser.carModel || '', carPlate: newUser.carPlate || '', carClass: newUser.carTariff || '' };
+        const result = await API.request('/auth/register', { method: 'POST', body: payload, auth: false });
+        const auth = await API.request('/auth/login', { method: 'POST', body: { login: phone, password }, auth: false });
+        Object.assign(newUser, apiUser(auth.user), { password }); saveApiSession(auth.token, newUser); fallbackMode = false;
+      } catch (err) {
+        if (!(err instanceof ApiUnavailable)) { showToast(err.message || 'Не удалось зарегистрироваться', '⚠️'); return; }
+        fallbackMode = true; API.token = ''; sessionStorage.removeItem('deluxe_api_token');
+      }
+
+      users.push(newUser);
+      writeLS(KEYS.USERS, users);
+      currentUser = newUser;
+      sessionStorage.setItem('deluxe_session_user', JSON.stringify(currentUser));
+      enterApp();
+      showToast(newUser.role === 'driver' && newUser.moderationStatus === 'pending' ? 'Анкета отправлена на модерацию' : 'Аккаунт создан!', '🎉');
+    }
+
+    function logout() {
+      const oldUserId = currentUser && currentUser.id;
+      stopPolling(); API.token = ''; sessionStorage.removeItem('deluxe_api_token'); sessionStorage.removeItem('deluxe_api_user'); sessionStorage.removeItem('deluxe_session_user'); fallbackMode = false;
+      carAnimState.active = false;
+      carAnimState.demoMode = false;
+      carAnimState.orderId = null;
+      currentUser = null;
+      if (oldUserId) sessionStorage.removeItem(`deluxe_imported_orders_${oldUserId}`);
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('loginForm').reset();
+      showToast('Вы вышли из аккаунта', '👋');
+    }
+
+    function enterApp() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+
+      document.getElementById('headerUserName').textContent = currentUser.name;
+      const labels = { client: 'Клиент', driver: 'Водитель', admin: 'Администратор' };
+      document.getElementById('headerRoleBadge').textContent = labels[currentUser.role] || currentUser.role;
+
+      document.getElementById('clientPanel').classList.toggle('hidden', currentUser.role !== 'client');
+      document.getElementById('driverPanel').classList.toggle('hidden', currentUser.role !== 'driver');
+      document.getElementById('adminPanel').classList.toggle('hidden', currentUser.role !== 'admin');
+
+      if (currentUser.role === 'client') {
+        initClientPanel();
+      } else if (currentUser.role === 'driver') {
+        initDriverMapEvents();
+        renderDriverPanel();
+      } else if (currentUser.role === 'admin') {
+        renderAdminPanel();
+      }
+      startPolling();
+    }
+
+    // =========================================================
+    // 1. ПАНЕЛЬ КЛИЕНТА
+    // =========================================================
+    function initClientPanel() {
+      const fSel = document.getElementById('fromSelect');
+      const tSel = document.getElementById('toSelect');
+      if (fSel.options.length === 0) {
+        POPULAR_PLACES.forEach(p => {
+          fSel.add(new Option(p.name, p.id));
+          tSel.add(new Option(p.name, p.id));
+        });
+        const c1 = new Option('📍 Точка на карте', 'custom'); c1.hidden = true; fSel.add(c1);
+        const c2 = new Option('🏁 Точка на карте', 'custom'); c2.hidden = true; tSel.add(c2);
+      }
+
+      const chips = document.getElementById('quickChips');
+      if (!chips.innerHTML) {
+        chips.innerHTML = POPULAR_PLACES.slice(0, 6).map(p =>
+          `<button type="button" class="chip" onclick="quickSelectPlace('${p.id}')">${p.name}</button>`
+        ).join('');
+      }
+
+      const svg = document.getElementById('clientMapSvg');
+      if (!svg.dataset.bound) {
+        svg.dataset.bound = '1';
+        svg.addEventListener('click', (e) => {
+          if (svg.dataset.justPanned) return;
+          const pt = getSvgClickPoint(svg, e);
+          applyPickedPoint(pt, 'custom');
+        });
+      }
+
+      syncSelects();
+      renderClientPanel();
+      apiFallback(() => API.places('').then(places => {
+        places.forEach(place => { const match = POPULAR_PLACES.find(p => p.name === place.name); if (match) Object.assign(match, { latitude: place.latitude, longitude: place.longitude }); });
+        return places;
+      }), () => []);
+    }
+
+    function applyPickedPoint(pt, selectVal) {
+      if (pickMode === 'from') {
+        fromPoint = pt;
+        document.getElementById('fromSelect').value = selectVal || pt.id;
+        setPickMode('to');
+        showToast('Точка подачи установлена', '📍');
+      } else {
+        toPoint = pt;
+        document.getElementById('toSelect').value = selectVal || pt.id;
+        showToast('Точка назначения установлена', '🏁');
+      }
+      renderClientPanel();
+    }
+
+    function quickSelectPlace(id) {
+      const p = POPULAR_PLACES.find(x => x.id === id);
+      if (!p) return;
+      applyPickedPoint(p, p.id);
+    }
+
+    function onSelectPlace(type, id) {
+      const p = POPULAR_PLACES.find(x => x.id === id);
+      if (!p) return;
+      if (type === 'from') fromPoint = p; else toPoint = p;
+      renderClientPanel();
+    }
+
+    function setPickMode(mode) {
+      pickMode = mode;
+      document.getElementById('fromBox').classList.toggle('picking', mode === 'from');
+      document.getElementById('toBox').classList.toggle('picking', mode === 'to');
+      document.getElementById('mapPickHint').textContent = mode === 'from'
+        ? 'Кликните по карте: «Откуда»'
+        : 'Кликните по карте: «Куда»';
+    }
+
+    function syncSelects() {
+      const fSel = document.getElementById('fromSelect');
+      const tSel = document.getElementById('toSelect');
+      if (fromPoint) fSel.value = POPULAR_PLACES.some(p => p.id === fromPoint.id) ? fromPoint.id : 'custom';
+      if (toPoint) tSel.value = POPULAR_PLACES.some(p => p.id === toPoint.id) ? toPoint.id : 'custom';
+    }
+
+    function getSurge() {
+      return Number(readLS(KEYS.SURGE, 1.0)) || 1.0;
+    }
+
+    function toggleClientSurge() {
+      if (API.token && !fallbackMode) { showToast(`Текущий спрос x${getSurge().toFixed(1)} устанавливает администратор`, '⚡'); return; }
+      const next = getSurge() === 1.0 ? 1.3 : 1.0;
+      writeLS(KEYS.SURGE, next);
+      renderClientPanel();
+      showToast(`Спрос изменён на x${next.toFixed(1)}`, '⚡');
+    }
+
+    function calcFare(tariff, dist) {
+      const minutes = Number(etaMinutes) || Math.max(4, Math.round(dist * 2.3 + 2));
+      const raw = (Number(tariff.base) + dist * Number(tariff.perKm) + minutes * Number(tariff.perMinute || 2))
+        * Number(tariff.classMultiplier || 1) * getSurge();
+      return Math.round(Math.max(Number(tariff.minimum || tariff.base), raw));
+    }
+
+    function selectPayment(method) {
+      selectedPayment = method;
+      document.querySelectorAll('.pay-btn').forEach(b => b.classList.toggle('active', b.dataset.pay === method));
+    }
+
+    function switchClientTab(tab) {
+      const isOrder = tab === 'order';
+      document.getElementById('clientOrderContent').classList.toggle('hidden', !isOrder);
+      document.getElementById('clientHistoryContent').classList.toggle('hidden', isOrder);
+      document.getElementById('cTabOrder').classList.toggle('active', isOrder);
+      document.getElementById('cTabHistory').classList.toggle('active', !isOrder);
+      const orders = readLS(KEYS.ORDERS, []);
+      const active = orders.find(o => o.clientId === currentUser.id && !['Завершён', 'Отменён'].includes(o.status));
+      document.getElementById('clientOrderFooter').classList.toggle('hidden', !isOrder || !!active);
+    }
+
+    function startCarSimulation(from, to) {
+      if (simTimer) clearInterval(simTimer);
+      let step = 0;
+      const steps = 40;
+      simTimer = setInterval(() => {
+        step++;
+        const t = Math.min(1, step / steps);
+        simCarPos = {
+          x: from.x + (to.x - from.x) * t,
+          y: from.y + (to.y - from.y) * t,
+        };
+        if (currentUser && currentUser.role === 'client') {
+          renderMapInto('clientMapSvg', {
+            from: fromPoint,
+            to: toPoint,
+            carPos: simCarPos,
+            interactive: true,
+            onMarkerClick: (p) => applyPickedPoint(p, p.id),
+          });
+        }
+        if (step >= steps) clearInterval(simTimer);
+      }, 180);
+    }
+
+    async function createOrder() {
+      if (!fromPoint || !toPoint) {
+        showToast('Выберите точки «Откуда» и «Куда»', '⚠️');
+        return;
+      }
+      const tariffs = readLS(KEYS.TARIFFS, DEFAULT_TARIFFS);
+      const t = tariffs.find(x => x.id === selectedTariffId) || tariffs[0];
+      const dist = calcDistanceKm(fromPoint, toPoint);
+      const fare = calcFare(t, dist);
+
+      const order = {
+        id: 'ORD-' + String(Math.floor(1000 + Math.random() * 9000)),
+        createdAt: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        clientId: currentUser.id,
+        clientName: currentUser.name,
+        clientPhone: currentUser.phone,
+        driverId: null,
+        driverName: null,
+        driverCar: null,
+        from: fromPoint.name,
+        fromCoords: { x: fromPoint.x, y: fromPoint.y, id: fromPoint.id, name: fromPoint.name },
+        to: toPoint.name,
+        toCoords: { x: toPoint.x, y: toPoint.y, id: toPoint.id, name: toPoint.name },
+        distance: dist,
+        tariffId: t.id,
+        tariffName: t.name,
+        payment: selectedPayment,
+        fare,
+        status: 'Поиск водителя',
+      };
+      try {
+        if (API.token && !fallbackMode) {
+          const saved = await API.request('/orders', { method: 'POST', body: orderRequest(order) });
+          order.id = saved.id; cacheOrders([saved, ...readLS(KEYS.ORDERS, [])]);
+          if (['MBANK', 'О!Деньги'].includes(selectedPayment)) await API.payment({ orderId: order.id, amount: fare, method: selectedPayment });
+        } else { order._offlinePending = true; const orders = readLS(KEYS.ORDERS, []); orders.unshift(order); writeLS(KEYS.ORDERS, orders); }
+        renderClientPanel(); syncFromServer();
+        showToast(`Заказ ${order.id} создан! Ищем водителя...`, '🚕');
+      } catch (err) {
+        if (!(err instanceof ApiUnavailable)) { showToast(err.message, '⚠️'); return; }
+        fallbackMode = true; order._offlinePending = true; const orders = readLS(KEYS.ORDERS, []); orders.unshift(order); writeLS(KEYS.ORDERS, orders);
+        renderClientPanel(); showToast('Сервер недоступен: заказ сохранён в автономном режиме', '⚠️');
+      }
+    }
+
+    async function cancelClientActiveOrder() {
+      const orders = readLS(KEYS.ORDERS, []);
+      const active = orders.find(o => o.clientId === currentUser.id && !['Завершён', 'Отменён'].includes(o.status));
+      if (!active) return;
+      try {
+        if (API.token && !fallbackMode) await API.updateStatus(active.id, 'Отменён');
+        active.status = 'Отменён';
+      } catch (err) { if (!(err instanceof ApiUnavailable)) { showToast(err.message, '⚠️'); return; } fallbackMode = true; active.status = 'Отменён'; active._offlinePending = true; }
+      writeLS(KEYS.ORDERS, orders);
+      carAnimState.active = false;
+      carAnimState.demoMode = false;
+      carAnimState.orderId = null;
+      renderClientPanel();
+      showToast('Заказ отменён', '✖️');
+    }
+
+    function renderClientPanel() {
+      const surge = getSurge();
+      document.getElementById('clientSurgeText').textContent = `x${surge.toFixed(1)}`;
+      document.getElementById('clientSurgeDot').className = surge > 1 ? 'dot dot-orange' : 'dot dot-green';
+      const surgeBadge = document.getElementById('cSurgeBadge');
+      surgeBadge.classList.toggle('hidden', surge <= 1.0);
+      surgeBadge.textContent = `⚡ Спрос x${surge.toFixed(1)}`;
+
+      distanceKm = calcDistanceKm(fromPoint, toPoint);
+      etaMinutes = Math.max(4, Math.round(distanceKm * 2.3 + 2));
+      document.getElementById('routeSummary').classList.toggle('hidden', !(fromPoint && toPoint));
+      document.getElementById('routeDistText').textContent = `${distanceKm.toFixed(1)} км`;
+      document.getElementById('routeTimeText').textContent = etaMinutes;
+
+      const tariffs = readLS(KEYS.TARIFFS, DEFAULT_TARIFFS);
+      document.getElementById('clientTariffGrid').innerHTML = tariffs.map(t => {
+        const active = selectedTariffId === t.id;
+        const price = calcFare(t, distanceKm);
+        return `
+          <button type="button" class="tariff-card ${active ? 'active' : ''}" onclick="selectedTariffId='${t.id}'; renderClientPanel();">
+            ${t.id === 'minivan' ? `<span class="hit-tag">Хит</span>` : ''}
+            <div class="tariff-top">
+              <span class="tariff-emoji">${t.emoji}</span>
+              <span class="tariff-price">${price} сом</span>
+            </div>
+            <div class="tariff-name">${t.name}</div>
+            <div class="tariff-desc">${t.desc}</div>
+          </button>
+        `;
+      }).join('');
+
+      const activeT = tariffs.find(t => t.id === selectedTariffId) || tariffs[0];
+      document.getElementById('orderBtnPrice').textContent = `${calcFare(activeT, distanceKm)} сом`;
+
+      const orders = readLS(KEYS.ORDERS, []);
+      const myOrders = orders.filter(o => o.clientId === currentUser.id);
+      const active = myOrders.find(o => !['Завершён', 'Отменён'].includes(o.status));
+      const users = readLS(KEYS.USERS, []);
+      const driverUser = active && active.driverId ? users.find(u => u.id === active.driverId) : users.find(u => u.role === 'driver');
+
+      const card = document.getElementById('clientActiveOrderCard');
+      const form = document.getElementById('clientBookingForm');
+      const footer = document.getElementById('clientOrderFooter');
+
+      if (active) {
+        card.classList.remove('hidden');
+        form.classList.add('hidden');
+        footer.classList.add('hidden');
+
+        document.getElementById('cActiveStatusBadge').textContent = active.status;
+        document.getElementById('cActiveOrderId').textContent = active.id;
+        document.getElementById('cActiveFrom').textContent = active.from;
+        document.getElementById('cActiveTo').textContent = active.to;
+        document.getElementById('cActiveTariff').textContent = active.tariffName;
+        document.getElementById('cActivePayment').textContent = active.payment;
+        document.getElementById('cActiveFare').textContent = `${active.fare} сом`;
+
+        const dInfo = document.getElementById('cActiveDriverInfo');
+        if (active.driverId) {
+          dInfo.classList.remove('hidden');
+          document.getElementById('cActiveDriverName').textContent = active.driverName;
+          document.getElementById('cActiveDriverCar').textContent = active.driverCar;
+        } else {
+          dInfo.classList.add('hidden');
+        }
+        syncCarAnimationWithOrder(active, driverUser);
+      } else {
+        card.classList.add('hidden');
+        form.classList.remove('hidden');
+        if (!document.getElementById('clientOrderContent').classList.contains('hidden')) {
+          footer.classList.remove('hidden');
+        }
+        if (!carAnimState.demoMode) syncCarAnimationWithOrder(null, driverUser);
+      }
+
+      // История клиента
+      const hBox = document.getElementById('clientHistoryContent');
+      const finished = myOrders.filter(o => ['Завершён', 'Отменён'].includes(o.status));
+      if (finished.length === 0) {
+        hBox.innerHTML = `<div style="text-align:center; color:#6B7280; font-size:13px; padding:24px; background:#F9FAFB; border-radius:14px;">Завершённых поездок пока нет</div>`;
+      } else {
+        hBox.innerHTML = finished.map(o => `
+          <div class="history-item">
+            <div style="display:flex; justify-content:space-between;">
+              <span style="font-size:11px; color:#6B7280;">${o.createdAt} · ${o.id}</span>
+              <span class="badge ${o.status === 'Завершён' ? 'badge-green' : 'badge-red'}">${o.status}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const activeFrom = active && active.fromCoords ? active.fromCoords : fromPoint;
+      const activeTo = active && active.toCoords ? active.toCoords : toPoint;
+      const showCar = carAnimState.active || !!active;
+      const carPos = showCar ? { x: carAnimState.x, y: carAnimState.y } : null;
+
+      renderMapInto('clientMapSvg', {
+        from: activeFrom,
+        to: activeTo,
+        routeCoordinates: (showCar && carAnimState.pickupRoute && carAnimState.dropoffRoute) ? activeRoadRoute(activeFrom,activeTo,carAnimState.driverStart) : null,
+        carPos,
+        carAngle: carAnimState.angle,
+        carPlate: (driverUser && driverUser.carPlate) || '01 KG',
+        carLabel: '🚐',
+        interactive: !active,
+        onMarkerClick: (p) => applyPickedPoint(p, p.id),
+      });
+      updateClientProgressUI();
+    }
+
+    // =========================================================
+    // 2. ПАНЕЛЬ ВОДИТЕЛЯ С КАРТОЙ
+    // =========================================================
+    function initDriverMapEvents() {
+      const svg = document.getElementById('driverMapSvg');
+      if (svg.dataset.bound) return;
+      svg.dataset.bound = '1';
+      svg.addEventListener('click', (e) => {
+        if (svg.dataset.justPanned) return;
+        const pt = getSvgClickPoint(svg, e);
+        const users = readLS(KEYS.USERS, []);
+        const me = users.find(u => u.id === currentUser.id);
+        if (!me) return;
+        me.posX = pt.x;
+        me.posY = pt.y;
+        currentUser = me;
+        writeLS(KEYS.USERS, users);
+        if (API.token && !fallbackMode) API.request('/driver/location', { method: 'POST', body: { latitude: pt.y, longitude: pt.x } }).catch(() => {});
+        renderDriverPanel();
+        showToast('Ваше местоположение обновлено', '📍');
+      });
+    }
+
+    async function toggleDriverOnline() {
+      const users = readLS(KEYS.USERS, []);
+      const me = users.find(u => u.id === currentUser.id) || currentUser;
+      if (!me) return;
+      const online = !me.online;
+      try { if (API.token && !fallbackMode) await API.driverOnline(online); }
+      catch (err) { if (!(err instanceof ApiUnavailable)) { showToast(err.message, '⚠️'); return; } fallbackMode = true; }
+      me.online = online; currentUser = me; sessionStorage.setItem('deluxe_session_user', JSON.stringify(me));
+      if (!users.some(u => u.id === me.id)) users.push(me); writeLS(KEYS.USERS, users);
+      renderDriverPanel();
+      showToast(me.online ? 'Вы на линии' : 'Вы оффлайн', me.online ? '🟢' : '⚪');
+    }
+
+    async function acceptOrder(orderId) {
+      const orders = readLS(KEYS.ORDERS, []);
+      const o = orders.find(x => x.id === orderId);
+      if (!o || o.status !== 'Поиск водителя') return;
+
+      const extra = { driverId: currentUser.id, driverName: currentUser.name, driverCar: `${currentUser.carModel} · ${currentUser.carPlate}` };
+      try { if (API.token && !fallbackMode) await API.updateStatus(orderId, 'Водитель едет', extra); }
+      catch (err) { if (!(err instanceof ApiUnavailable)) { showToast(err.message, '⚠️'); return; } fallbackMode = true; o._offlinePending = true; }
+      Object.assign(o, extra, { status: 'Водитель едет' });
+      writeLS(KEYS.ORDERS, orders);
+      renderDriverPanel();
+      syncFromServer();
+      showToast(`Заказ ${o.id} принят!`, '🚕');
+    }
+
+    async function updateDriverOrderStatus(orderId, nextStatus) {
+      const orders = readLS(KEYS.ORDERS, []);
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      try { if (API.token && !fallbackMode) await API.updateStatus(orderId, nextStatus); }
+      catch (err) { if (!(err instanceof ApiUnavailable)) { showToast(err.message, '⚠️'); return; } fallbackMode = true; o._offlinePending = true; }
+      o.status = nextStatus;
+      writeLS(KEYS.ORDERS, orders);
+      renderDriverPanel();
+      syncFromServer();
+      showToast(`Статус заказа: ${nextStatus}`, nextStatus === 'Завершён' ? '🎉' : '✅');
+    }
+
+    function renderDriverPanel() {
+      const tariffs = readLS(KEYS.TARIFFS, DEFAULT_TARIFFS);
+      const tObj = tariffs.find(t => t.id === currentUser.carTariff);
+      const isOnline = currentUser.online !== false;
+
+      document.getElementById('driverPanelName').textContent = currentUser.name;
+      document.getElementById('driverPanelCar').textContent = `${currentUser.carModel || 'Авто'} · ${currentUser.carPlate || '01 KG'}`;
+      document.getElementById('driverPanelTariffBadge').textContent = tObj ? `${tObj.emoji} ${tObj.name}` : 'Минивэн';
+
+      const btn = document.getElementById('driverOnlineBtn');
+      const moderationLocked = currentUser.moderationStatus && currentUser.moderationStatus !== 'approved' && currentUser.id !== 'u_driver_1';
+      btn.disabled = !!moderationLocked;
+      btn.title = moderationLocked ? `Модерация: ${currentUser.moderationStatus}` : '';
+      btn.className = `online-btn ${isOnline && !moderationLocked ? 'on' : 'off'}`;
+      btn.innerHTML = `<span class="dot" style="background:${isOnline && !moderationLocked ? '#fff' : '#4B5563'};"></span> ${moderationLocked ? 'Ожидает одобрения' : isOnline ? 'На линии' : 'Оффлайн'}`;
+
+      const orders = readLS(KEYS.ORDERS, []);
+      const myCompleted = orders.filter(o => o.driverId === currentUser.id && o.status === 'Завершён');
+      const earnings = driverStatsCache ? Number(driverStatsCache.earnings || 0) : myCompleted.reduce((s, o) => s + Number(o.fare || 0), 0);
+      document.getElementById('driverEarnings').textContent = `${earnings} сом`;
+
+      const myActive = orders.find(o => o.driverId === currentUser.id && !['Завершён', 'Отменён'].includes(o.status));
+      const activeSec = document.getElementById('driverActiveOrderSection');
+
+      if (myActive) {
+        activeSec.classList.remove('hidden');
+        let actionBtn = '';
+        if (myActive.status === 'Водитель едет') {
+          actionBtn = `<button class="btn-primary" onclick="updateDriverOrderStatus('${myActive.id}', 'На месте')">Я на месте</button>`;
+        } else if (myActive.status === 'На месте') {
+          actionBtn = `<button class="btn-primary" style="background:var(--green); color:#fff;" onclick="updateDriverOrderStatus('${myActive.id}', 'В пути')">Начать поездку</button>`;
+        } else if (myActive.status === 'В пути') {
+          actionBtn = `<button class="btn-primary" style="background:var(--green); color:#fff;" onclick="updateDriverOrderStatus('${myActive.id}', 'Завершён')">Завершить поездку</button>`;
+        }
+
+        document.getElementById('driverActiveOrderCard').innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="status-pill">${myActive.status}</span>
+            <span style="font-size:17px; font-weight:900; color:var(--gold);">${myActive.fare} сом</span>
+          </div>
+          <div style="font-size:12px; line-height:1.5;">
+            <div><b style="color:var(--gold);">●</b> ${myActive.from}</div>
+            <div><b>■</b> ${myActive.to}</div>
+          </div>
+          <div style="font-size:11px; color:#D1D5DB;">Клиент: <b style="color:#fff;">${myActive.clientName}</b> (${myActive.clientPhone}) · ${myActive.payment}</div>
+          ${actionBtn}
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="pick-btn" onclick="openOrderChat('${myActive.id}')">💬 Чат с клиентом</button>
+            <button type="button" class="pick-btn" onclick="logOrderCall('${myActive.id}')">📞 Позвонить клиенту</button>
+          </div>
+        `;
+      } else {
+        activeSec.classList.add('hidden');
+      }
+
+      const available = isOnline ? orders.filter(o => o.status === 'Поиск водителя') : [];
+      document.getElementById('driverAvailableCount').textContent = available.length;
+      const availBox = document.getElementById('driverAvailableOrders');
+
+      if (!isOnline) {
+        availBox.innerHTML = `<div class="order-card" style="text-align:center; color:#6B7280; font-size:12px;">Вы оффлайн. Включите «На линии», чтобы видеть заказы.</div>`;
+      } else if (available.length === 0) {
+        availBox.innerHTML = `<div class="order-card" style="text-align:center; color:#6B7280; font-size:12px;">Пока нет новых заказов</div>`;
+      } else {
+        availBox.innerHTML = available.map(o => `
+          <div class="order-card ${o.tariffId === 'minivan' ? 'minivan' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge ${o.tariffId === 'minivan' ? 'badge-gold' : ''}">${o.tariffName}</span>
+              <b style="font-size:16px;">${o.fare} сом</b>
+            </div>
+            <div style="font-size:12px;"><b>●</b> ${o.from}</div>
+            <div style="font-size:12px; color:#4B5563;"><b>■</b> ${o.to}</div>
+            <div style="font-size:11px; color:#6B7280;">${o.distance} км · ${o.payment} · ${o.clientName}</div>
+            <button class="btn-primary" style="padding:10px;" ${myActive ? 'disabled' : ''} onclick="acceptOrder('${o.id}')">
+              ${myActive ? 'Сначала завершите текущий заказ' : 'Принять заказ'}
+            </button>
+          </div>
+        `).join('');
+      }
+
+      const histBox = document.getElementById('driverCompletedHistory');
+      if (myCompleted.length === 0) {
+        histBox.innerHTML = `<div style="text-align:center; color:#9CA3AF; font-size:12px; padding:12px;">Пока нет завершённых поездок</div>`;
+      } else {
+        histBox.innerHTML = myCompleted.map(o => `
+          <div class="history-item">
+            <div style="display:flex; justify-content:space-between; font-weight:800;">
+              <span>${o.from} → ${o.to}</span>
+              <span style="color:var(--green-dark);">+${o.fare} сом</span>
+            </div>
+            <div style="font-size:11px; color:#6B7280;">${o.createdAt} · ${o.tariffName} · ${o.payment}</div>
+          </div>
+        `).join('');
+      }
+
+      // Отрисовка карты водителя: сам водитель + клиент (А) + назначение (Б)
+      const mapOrder = myActive || available[0] || null;
+      const driverPos = { x: currentUser.posX || 615, y: currentUser.posY || 365 };
+      if (myActive) {
+        syncCarAnimationWithOrder(myActive, currentUser);
+      }
+      const activeCarPos = myActive && carAnimState.active ? { x: carAnimState.x, y: carAnimState.y } : driverPos;
+
+      document.getElementById('driverMapStatus').textContent = mapOrder
+        ? `Маршрут: ${mapOrder.from} → ${mapOrder.to}`
+        : 'Ожидание заказов (кликните по карте, чтобы сместить авто)';
+
+      renderMapInto('driverMapSvg', {
+        from: mapOrder && mapOrder.fromCoords ? mapOrder.fromCoords : null,
+        to: mapOrder && mapOrder.toCoords ? mapOrder.toCoords : null,
+        routeCoordinates: (myActive && carAnimState.pickupRoute && carAnimState.dropoffRoute) ? activeRoadRoute(mapOrder.fromCoords,mapOrder.toCoords,carAnimState.driverStart) : null,
+        carPos: activeCarPos,
+        carAngle: myActive && carAnimState.active ? carAnimState.angle : 0,
+        carPlate: currentUser.carPlate || '01 KG',
+        carLabel: '🚐',
+        interactive: false,
+      });
+    }
+
+    // =========================================================
+    // 3. ПАНЕЛЬ АДМИНИСТРАТОРА
+    // =========================================================
+    function switchAdminTab(tab) {
+      document.getElementById('adminOrdersTab').classList.toggle('hidden', tab !== 'orders');
+      document.getElementById('adminUsersTab').classList.toggle('hidden', tab !== 'users');
+      document.getElementById('adminTariffsTab').classList.toggle('hidden', tab !== 'tariffs');
+      document.getElementById('aTabOrders').classList.toggle('active', tab === 'orders');
+      document.getElementById('aTabUsers').classList.toggle('active', tab === 'users');
+      document.getElementById('aTabTariffs').classList.toggle('active', tab === 'tariffs');
+    }
+
+    async function adminDeleteOrder(orderId) {
+      try { if (API.token && !fallbackMode) await API.deleteOrder(orderId); }
+      catch (err) { if (!(err instanceof ApiUnavailable)) { showToast(err.message, '⚠️'); return; } fallbackMode = true; }
+      const orders = readLS(KEYS.ORDERS, []).filter(o => o.id !== orderId);
+      writeLS(KEYS.ORDERS, orders);
+      renderAdminPanel();
+      showToast(`Заказ ${orderId} удалён`, '🗑️');
+    }
+
+    async function adminDeleteUser(userId) {
+      if (userId === currentUser.id) {
+        showToast('Нельзя удалить текущего администратора', '⚠️');
+        return;
+      }
+      try { if (API.token && !fallbackMode) await API.deleteUser(userId); }
+      catch (err) { if (!(err instanceof ApiUnavailable)) { showToast(err.message, '⚠️'); return; } fallbackMode = true; }
+      const users = readLS(KEYS.USERS, []).filter(u => u.id !== userId);
+      writeLS(KEYS.USERS, users);
+      renderAdminPanel();
+      showToast('Пользователь удалён', '🗑️');
+    }
+
+    async function saveAdminSurge() {
+      const val = Number(document.getElementById('adminSurgeSelect').value);
+      try { if (API.token && !fallbackMode) { const result = await API.setSurge(val); writeLS(KEYS.SURGE, result.surge); } else writeLS(KEYS.SURGE, val); }
+      catch (err) { if (!(err instanceof ApiUnavailable)) { showToast(err.message, '⚠️'); return; } fallbackMode = true; writeLS(KEYS.SURGE, val); }
+      showToast(`Спрос установлен: x${val.toFixed(1)}`, '⚡');
+    }
+
+    async function saveAdminTariffs() {
+      const tariffs = readLS(KEYS.TARIFFS, DEFAULT_TARIFFS).map(t => ({
+        ...t,
+        base: Number(document.getElementById(`tBase_${t.id}`).value) || t.base,
+        perKm: Number(document.getElementById(`tKm_${t.id}`).value) || t.perKm,
+      }));
+      try {
+        if (API.token && !fallbackMode) for (const t of tariffs) await API.request('/admin/tariffs', { method: 'POST', body: { id: t.id, name: t.name, base: t.base, perKm: t.perKm, perMinute: t.perMinute || 2, minimum: t.minimum || 100, classMultiplier: t.classMultiplier || 1, surge: getSurge() } });
+        writeLS(KEYS.TARIFFS, tariffs);
+      } catch (err) { if (!(err instanceof ApiUnavailable)) { showToast(err.message, '⚠️'); return; } fallbackMode = true; writeLS(KEYS.TARIFFS, tariffs); }
+      showToast('Тарифы сохранены', '✅');
+    }
+
+    function renderAdminPanel() {
+      const orders = readLS(KEYS.ORDERS, []);
+      const users = readLS(KEYS.USERS, []);
+      const tariffs = readLS(KEYS.TARIFFS, DEFAULT_TARIFFS);
+
+      const activeCount = adminStatsCache ? Number(adminStatsCache.activeTrips || 0) : orders.filter(o => !['Завершён', 'Отменён'].includes(o.status)).length;
+      const revenue = adminStatsCache ? Number(adminStatsCache.turnover || 0) : orders.filter(o => o.status === 'Завершён').reduce((s, o) => s + Number(o.fare || 0), 0);
+      const clients = users.filter(u => u.role === 'client').length;
+      const drivers = users.filter(u => u.role === 'driver');
+      const onlineDrivers = drivers.filter(d => d.online !== false).length;
+
+      document.getElementById('kpiTotalOrders').textContent = adminStatsCache ? Number(adminStatsCache.activeTrips || 0) + Number(adminStatsCache.completedTrips || 0) : orders.length;
+      document.getElementById('kpiActiveOrders').textContent = activeCount;
+      document.getElementById('kpiRevenue').textContent = `${revenue} сом`;
+      document.getElementById('kpiOnlineDrivers').textContent = onlineDrivers;
+      document.getElementById('kpiUsersSub').textContent = `Клиенты: ${clients} · Водители: ${drivers.length}`;
+
+      const oBody = document.getElementById('adminOrdersBody');
+      if (orders.length === 0) {
+        oBody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#9CA3AF; padding:24px;">Заказов пока нет</td></tr>`;
+      } else {
+        oBody.innerHTML = orders.map(o => `
+          <tr>
+            <td><b>${o.id}</b></td>
+            <td>${o.clientName}</td>
+            <td>${o.driverName || '—'}</td>
+            <td>${o.from} → ${o.to}</td>
+            <td><b>${o.tariffName}</b></td>
+            <td><b>${o.fare} сом</b></td>
+            <td>${o.payment}</td>
+            <td><span class="badge ${o.status === 'Завершён' ? 'badge-green' : o.status === 'Отменён' ? 'badge-red' : 'badge-gold'}">${o.status}</span></td>
+            <td style="text-align:right;"><button class="btn-danger" onclick="adminDeleteOrder('${o.id}')">Удалить</button></td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('adminUsersBody').innerHTML = users.map(u => `
+        <tr>
+          <td><b>${u.name}</b></td>
+          <td>${u.login ? u.login + ' / ' : ''}${u.phone}</td>
+          <td><span class="badge ${u.role === 'admin' ? 'badge-dark' : u.role === 'driver' ? 'badge-gold' : 'badge-blue'}">${u.role}</span></td>
+          <td>${u.role === 'driver' ? `${u.carModel || ''} · ${u.carPlate || ''}` : '—'}</td>
+          <td>${u.role === 'driver' ? (u.online !== false ? '<span class="badge badge-green">Онлайн</span>' : '<span class="badge">Оффлайн</span>') : '—'}</td>
+          <td style="text-align:right;">${u.role === 'driver' && u.moderationStatus === 'pending' ? `<button class="btn-primary" onclick="moderateDriver('${u.id}', true)">Одобрить</button> <button class="btn-danger" onclick="moderateDriver('${u.id}', false)">Отклонить</button>` : `<button class="btn-danger" onclick="adminDeleteUser('${u.id}')">Удалить</button>`}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('adminSurgeSelect').value = String(getSurge());
+      document.getElementById('adminTariffsForm').innerHTML = tariffs.map(t => `
+        <div style="background:#F3F4F6; border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px;">
+          <div style="font-weight:900; font-size:14px;">${t.emoji} ${t.name}</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="field"><label>Подача (сом)</label><input id="tBase_${t.id}" type="number" value="${t.base}" /></div>
+            <div class="field"><label>За 1 км (сом)</label><input id="tKm_${t.id}" type="number" value="${t.perKm}" /></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Живая синхронизация между вкладками браузера
+    window.addEventListener('storage', () => {
+      if (!currentUser) return;
+      if (currentUser.role === 'client') renderClientPanel();
+      if (currentUser.role === 'driver') renderDriverPanel();
+      if (currentUser.role === 'admin') renderAdminPanel();
+    });
+
+    // Старт
+    window.addEventListener('DOMContentLoaded', async () => {
+      seedData();
+      enableSvgMapGestures(); loadLeaflet();
+      requestAnimationFrame(startCarRafLoop);
+      let user = null;
+      try { user = JSON.parse(sessionStorage.getItem('deluxe_session_user') || 'null'); } catch {}
+      if (!user && !localStorage.getItem('deluxe_api_session_migrated')) {
+        localStorage.setItem('deluxe_api_session_migrated', '1');
+        const oldId = readLS(KEYS.SESSION, null);
+        user = readLS(KEYS.USERS, []).find(u => u.id === oldId) || null;
+      }
+      if (!user) return;
+      if (!API.token && user.phone && user.password) {
+        try {
+          const result = await API.auth.login(user.login || user.phone, user.password);
+          user = apiUser(result.user); user.password = result.user.password || user.password;
+          saveApiSession(result.token, user); fallbackMode = false;
+        } catch (err) { fallbackMode = true; API.token = ''; }
+      }
+      currentUser = user; sessionStorage.setItem('deluxe_session_user', JSON.stringify(user)); enterApp();
+    });
+  </script>
+</body>
+</html>
